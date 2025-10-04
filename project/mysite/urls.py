@@ -19,6 +19,6 @@ from django.urls import path
 from hello.views import home
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # path('admin/', admin.site.urls),
     path("", home),
 ]
