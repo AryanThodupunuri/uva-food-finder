@@ -49,7 +49,7 @@ INSTALLED_APPS = [
     # 'django.contrib.messages',
     "whitenoise.runserver_nostatic",
     'django.contrib.staticfiles',
-    "hello",
+    # "hello",
 ]
 
 MIDDLEWARE = [
