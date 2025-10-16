@@ -1,1 +1,1 @@
-web: gunicorn mysite.wsgi --chdir project
+web: gunicorn config.wsgi --chdir project
