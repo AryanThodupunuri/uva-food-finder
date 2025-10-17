@@ -103,10 +103,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 if IS_HEROKU_APP:
     DATABASES = {
         "default": dj_database_url.config(
-            env="DATABASE_URL",
+            default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
             conn_max_age=600,
             conn_health_checks=True,
-            ssl_require=True,
+            ssl_require=not DEBUG,
         ),
     }
 else:
