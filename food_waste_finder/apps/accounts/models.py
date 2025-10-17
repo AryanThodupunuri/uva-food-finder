@@ -2,6 +2,8 @@ from django.db import models
 from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.utils import timezone
+from django.core.validators import FileExtensionValidator
 
 
 # Simple profile model to hold role information for each user.
@@ -36,3 +38,46 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
 	else:
 		# ensure profile exists for existing users
 		UserProfile.objects.get_or_create(user=instance)
+
+
+class ClubMembershipRequest(models.Model):
+	STATUS_PENDING = "pending"
+	STATUS_APPROVED = "approved"
+	STATUS_DENIED = "denied"
+	STATUS_CHOICES = [
+		(STATUS_PENDING, "Pending"),
+		(STATUS_APPROVED, "Approved"),
+		(STATUS_DENIED, "Denied"),
+	]
+
+	user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="membership_requests")
+	message = models.TextField(blank=True)
+	# proof can be an image or PDF; in production this should be stored on S3
+	proof = models.FileField(upload_to="membership_proofs/", blank=True, null=True,
+							 validators=[FileExtensionValidator(allowed_extensions=["jpg","jpeg","png","pdf"])])
+	status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+	reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="reviewed_requests")
+	reviewed_at = models.DateTimeField(null=True, blank=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+
+	class Meta:
+		ordering = ["-created_at"]
+
+	def __str__(self):
+		return f"{self.user.email} - {self.status}"
+
+	def approve(self, reviewer):
+		self.status = self.STATUS_APPROVED
+		self.reviewer = reviewer
+		self.reviewed_at = timezone.now()
+		self.save()
+		profile = getattr(self.user, "profile", None)
+		if profile:
+			profile.role = profile.ROLE_CLUB
+			profile.save(update_fields=["role"])
+
+	def deny(self, reviewer):
+		self.status = self.STATUS_DENIED
+		self.reviewer = reviewer
+		self.reviewed_at = timezone.now()
+		self.save()

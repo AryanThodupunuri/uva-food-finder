@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Request Club Membership</h1>
+  {% if existing %}
+    <p>Your last request on {{ existing.created_at }} is {{ existing.status }}.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit Request</button>
+  </form>
+{% endblock %}
