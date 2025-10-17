@@ -84,6 +84,7 @@ def handle_social_account_added(request, sociallogin, **kwargs):
 
 
 @receiver(social_account_updated)
-def handle_social_account_updated(request, socialaccount, **kwargs):
+def handle_social_account_updated(request, sociallogin, **kwargs):
+    socialaccount = sociallogin.account  # <-- was wrong before
     role = determine_role_from_social(socialaccount)
     apply_role_to_profile(socialaccount.user, role)
