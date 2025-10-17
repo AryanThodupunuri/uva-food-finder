@@ -25,5 +25,6 @@ urlpatterns = [
     # path("", home),
     path('', TemplateView.as_view(template_name='index.html')),
     path('accounts/', include('allauth.urls')), # all OAuth operations will be performed under this route
+    path('accounts/', include('apps.accounts.urls', namespace='accounts')),
     path('logout', LogoutView.as_view()) # default Django logout view at /logout
 ]
