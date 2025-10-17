@@ -234,3 +234,4 @@ SITE_ID = 1
 # After login, send users to a view that redirects based on their role
 LOGIN_REDIRECT_URL = '/accounts/dashboard/role-redirect/'
 LOGOUT_REDIRECT_URL = '/'
+ACCOUNT_LOGOUT_REDIRECT_URL = "/"
