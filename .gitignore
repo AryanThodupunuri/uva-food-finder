@@ -20,7 +20,7 @@ media/
 
 # --- Build / cache ---
 *.sqlite3
-db.sqlite3
+food_waste_finder/db.sqlite3
 *.log
 *.pot
 *.pyc
