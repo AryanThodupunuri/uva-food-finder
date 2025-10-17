@@ -215,9 +215,13 @@ SOCIALACCOUNT_PROVIDERS = {
             'profile',
             'email'
         ],
+        # Use environment variables for real credentials. During local development
+        # it's convenient to fall back to dev placeholders so Django can import
+        # settings without raising KeyError. Replace these with real secrets in
+        # production or set the env vars (CLIENT_ID, CLIENT_SECRET) in your .env.
         'APP': {
-            'client_id': os.environ['CLIENT_ID'],
-            'secret': os.environ['CLIENT_SECRET'],
+            'client_id': os.environ.get('CLIENT_ID', 'dev-client-id'),
+            'secret': os.environ.get('CLIENT_SECRET', 'dev-client-secret'),
         },
         'AUTH_PARAMS': {
             'access_type':'online',
@@ -227,7 +231,6 @@ SOCIALACCOUNT_PROVIDERS = {
 
 SITE_ID = 1
 
-
-
-LOGIN_REDIRECT_URL = '/'
+# After login, send users to a view that redirects based on their role
+LOGIN_REDIRECT_URL = '/accounts/dashboard/role-redirect/'
 LOGOUT_REDIRECT_URL = '/'

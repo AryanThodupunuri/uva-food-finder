@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Membership Status</h1>
+  {% if request_obj %}
+    <p>Submitted: {{ request_obj.created_at }}</p>
+    <p>Status: {{ request_obj.status }}</p>
+    {% if request_obj.reviewer %}
+      <p>Reviewed by: {{ request_obj.reviewer.get_full_name|default:request_obj.reviewer.username }} at {{ request_obj.reviewed_at }}</p>
+    {% endif %}
+    {% if request_obj.proof %}
+      <p>Proof: <a href="{{ request_obj.proof.url }}">Download</a></p>
+    {% endif %}
+  {% else %}
+    <p>You have not submitted a membership request.</p>
+    <a href="{% url 'accounts:request_membership' %}">Request membership</a>
+  {% endif %}
+{% endblock %}
