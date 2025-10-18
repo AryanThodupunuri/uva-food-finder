@@ -4,5 +4,5 @@ from . import views
 app_name = "posts"
 
 urlpatterns = [
-    path("posts/create", views.post_create, name="post_create"),
+    path("create/", views.post_create, name="post_create"),
 ]
