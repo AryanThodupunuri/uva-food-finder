@@ -23,6 +23,7 @@ from allauth.socialaccount.signals import social_account_added, social_account_u
 # Update these lists as needed or replace with a DB-backed lookup.
 CLUB_EMAILS = {
     # 'alice@example.com',
+    'a07student@gmail.com',
 }
 
 CLUB_DOMAINS = {
@@ -85,6 +86,6 @@ def handle_social_account_added(request, sociallogin, **kwargs):
 
 @receiver(social_account_updated)
 def handle_social_account_updated(request, sociallogin, **kwargs):
-    socialaccount = sociallogin.account  # <-- was wrong before
+    socialaccount = sociallogin.account  
     role = determine_role_from_social(socialaccount)
     apply_role_to_profile(socialaccount.user, role)
