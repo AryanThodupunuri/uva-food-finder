@@ -24,19 +24,23 @@ def club_dashboard(request):
 
 @login_required
 def student_dashboard(request):
-	profile = getattr(request.user, "profile", None)
+    profile = getattr(request.user, "profile", None)
+    role = getattr(profile, "role", "student")
+
+    # block club members right here
+    if str(role).lower() == "club":
+        return redirect("accounts:club_dashboard")
+
     latest_req = ClubMembershipRequest.objects.filter(user=request.user).order_by("-created_at").first()
     is_pending = bool(latest_req and getattr(latest_req, "status", "").lower() == "pending")
-    return render(
-        request,
-        "accounts/student_dashboard.html",
-        {
-            "user": request.user,
-            "profile": profile,
-            "latest_req": latest_req,
-            "is_pending": is_pending,
-        },
-    )
+
+    return render(request, "accounts/student_dashboard.html", {
+        "user": request.user,
+        "profile": profile,
+        "latest_req": latest_req,
+        "is_pending": is_pending,
+    })
+
 
 
 @login_required
