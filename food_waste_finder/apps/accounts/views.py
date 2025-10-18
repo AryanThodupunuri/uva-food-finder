@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404
 from .forms import ClubMembershipRequestForm
 from .models import ClubMembershipRequest
 
+from .decorators import non_club_required
 
 @login_required
 def role_redirect(request):
@@ -24,7 +25,18 @@ def club_dashboard(request):
 @login_required
 def student_dashboard(request):
 	profile = getattr(request.user, "profile", None)
-	return render(request, "accounts/student_dashboard.html", {"user": request.user, "profile": profile})
+    latest_req = ClubMembershipRequest.objects.filter(user=request.user).order_by("-created_at").first()
+    is_pending = bool(latest_req and getattr(latest_req, "status", "").lower() == "pending")
+    return render(
+        request,
+        "accounts/student_dashboard.html",
+        {
+            "user": request.user,
+            "profile": profile,
+            "latest_req": latest_req,
+            "is_pending": is_pending,
+        },
+    )
 
 
 @login_required
