@@ -62,6 +62,7 @@ INSTALLED_APPS = [
 
     # our apps
     'apps.accounts',
+    'apps.posts',
 ]
 
 MIDDLEWARE = [
