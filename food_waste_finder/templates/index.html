@@ -7,10 +7,10 @@
     <title>Document</title>
 </head>
 <body>
-    <h1 style="text-align: center;"> My google OAuth Project </h1>
+    <h1 style="text-align: center;"> Food Waste Finder </h1>
     {% if user.is_authenticated %}
     <p>Welcome. You are logged in as {{user.username}} </p>
-    <p>Or, <a href="{% url 'posts:create' %}">create a new post.</a></p>
+    <p>Or, <a href="{% url 'posts:post_create' %}">create a new post.</a></p>
     {% else %}
     <a href="{% provider_login_url 'google' %}">Login with Google</a>
     {% endif %}
