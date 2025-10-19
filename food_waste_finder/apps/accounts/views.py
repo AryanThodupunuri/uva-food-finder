@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from .forms import ClubMembershipRequestForm
 from .models import ClubMembershipRequest
 
-from .decorators import non_club_required
+# from .decorators import non_club_required
 
 @login_required
 def role_redirect(request):
