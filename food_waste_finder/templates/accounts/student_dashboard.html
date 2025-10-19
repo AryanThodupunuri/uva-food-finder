@@ -1,12 +1,40 @@
 {% extends "base.html" %}
 
+{% block title %}Student Dashboard{% endblock %}
+
 {% block content %}
-  <h1>Student Dashboard</h1>
-  <p>Welcome, {{ user.get_full_name|default:user.username }}!</p>
-  <p>This is the general student dashboard.</p>
-  {% if profile and profile.role == 'club' %}
-    <p>You are a club member.</p>
-  {% else %}
-    <p>Not a club member yet. <a href="{% url 'accounts:request_membership' %}">Request membership</a> or check your <a href="{% url 'accounts:membership_status' %}">membership status</a>.</p>
-  {% endif %}
+  <div style="max-width: 900px; margin: 0 auto; padding: 1.5rem;">
+    <h1 style="margin-bottom:.5rem;">Student Dashboard</h1>
+    <p style="color:#555; margin-bottom:1rem;">
+      Welcome, {{ user.get_full_name|default:user.username }}!
+    </p>
+
+    {# Optional: membership request banner #}
+    {% if is_pending %}
+      <div style="border:1px solid #fee2b3; background:#fff8e6; color:#7a4a00; padding:.75rem 1rem; border-radius:10px; margin-bottom:1rem;">
+        Your club membership request is <strong>pending</strong>.
+        {% if latest_req %}<span style="opacity:.8;">(Submitted {{ latest_req.created_at }})</span>{% endif %}
+      </div>
+    {% endif %}
+
+    <section style="border:1px solid #eee; border-radius:12px; padding:1rem; margin-bottom:1rem;">
+      <h3 style="margin-top:0;">Your Account</h3>
+      <p style="margin:.25rem 0;"><strong>Email:</strong> {{ user.email }}</p>
+      <p style="margin:.25rem 0;"><strong>Role:</strong> {{ profile.role|default:"student"|title }}</p>
+    </section>
+
+    <section style="border:1px solid #eee; border-radius:12px; padding:1rem;">
+      <h3 style="margin-top:0;">Quick Links</h3>
+      <ul style="margin:0; padding-left:1.1rem;">
+        <li><a href="{% url 'accounts:membership_status' %}">Membership status</a></li>
+        <li><a href="{% url 'accounts:request_membership' %}">Request club membership</a></li>
+        <li><a href="/">Home</a></li>
+      </ul>
+    </section>
+
+    <section style="border:1px solid #eee; border-radius:12px; padding:1rem; margin-top:1rem;">
+      <h3 style="margin-top:0;">What’s next?</h3>
+      <p>Add non-club features here (e.g., public posts, browse food availability, student resources).</p>
+    </section>
+  </div>
 {% endblock %}
