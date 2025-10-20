@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from .forms import ClubMembershipRequestForm
-from .models import ClubMembershipRequest, Profile
+from .models import ClubMembershipRequest, UserProfile
 
 from django.contrib import messages
 
@@ -55,7 +55,7 @@ def edit_profile(request):
     # ensure a profile row exists
     profile = getattr(request.user, "profile", None)
     if profile is None:
-        profile = Profile.objects.create(user=request.user)
+        profile = UserProfile.objects.create(user=request.user)
 
     if request.method == "POST":
         uform = UserNamesForm(request.POST, instance=request.user)
