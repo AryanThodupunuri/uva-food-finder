@@ -39,6 +39,16 @@
       </div>
     </fieldset>
 
+    <hr style="margin:1rem 0; border:none; border-top:1px solid #eee;">
+
+    <fieldset style="border:none; margin:0; padding:0;">
+      <legend style="font-weight:600; margin-bottom:.5rem;">Club Information</legend>
+      <div>
+        <label for="{{ pform.club_name.id_for_label }}">Club Name</label>
+        {{ pform.club_name }}
+      </div>
+    </fieldset>
+
     <div style="display:flex; gap:.75rem; margin-top:1rem;">
       <button type="submit" style="padding:.6rem 1rem; border:1px solid #0d6efd; background:#0d6efd; color:#fff; border-radius:8px;">Save</button>
       <a href="{% url 'accounts:student_dashboard' %}" style="padding:.6rem 1rem; border:1px solid #999; background:#f6f6f6; color:#333; border-radius:8px; text-decoration:none;">Exit</a>

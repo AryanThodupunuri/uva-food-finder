@@ -23,6 +23,7 @@ class UserProfile(models.Model):
 	major = models.CharField(max_length=100, blank=True)
 	class_year = models.PositiveSmallIntegerField(blank=True, null=True)
 	birthday = models.DateField(blank=True, null=True)
+	club_name = models.CharField(max_length=200, blank=True)
 
 	def __str__(self):
 		return f"{self.user.email} ({self.role})"
