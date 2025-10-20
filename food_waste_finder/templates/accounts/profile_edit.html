@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+{% block content %}
+<div style="max-width: 720px; margin: 0 auto; padding: 1.5rem;">
+  <h1 style="margin-bottom:.5rem;">Edit Profile</h1>
+  <form method="post" novalidate style="border:1px solid #eee; border-radius:12px; padding:1rem;">
+    {% csrf_token %}
+    <fieldset style="border:none; margin:0; padding:0;">
+      <legend style="font-weight:600; margin-bottom:.5rem;">Name</legend>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:.75rem;">
+        <div>
+          <label for="{{ uform.first_name.id_for_label }}">First name</label>
+          {{ uform.first_name }}
+        </div>
+        <div>
+          <label for="{{ uform.last_name.id_for_label }}">Last name</label>
+          {{ uform.last_name }}
+        </div>
+      </div>
+    </fieldset>
+
+    <hr style="margin:1rem 0; border:none; border-top:1px solid #eee;">
+
+    <fieldset style="border:none; margin:0; padding:0;">
+      <legend style="font-weight:600; margin-bottom:.5rem;">Academics</legend>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:.75rem;">
+        <div>
+          <label for="{{ pform.class_year.id_for_label }}">Class year</label>
+          {{ pform.class_year }}
+        </div>
+        <div>
+          <label for="{{ pform.major.id_for_label }}">Major</label>
+          {{ pform.major }}
+        </div>
+      </div>
+      <div style="margin-top:.75rem;">
+        <label for="{{ pform.birthday.id_for_label }}">Birthday</label>
+        {{ pform.birthday }}
+      </div>
+    </fieldset>
+
+    <div style="display:flex; gap:.75rem; margin-top:1rem;">
+      <button type="submit" style="padding:.6rem 1rem; border:1px solid #0d6efd; background:#0d6efd; color:#fff; border-radius:8px;">Save</button>
+      <a href="{% url 'accounts:student_dashboard' %}" style="padding:.6rem 1rem; border:1px solid #999; background:#f6f6f6; color:#333; border-radius:8px; text-decoration:none;">Exit</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
