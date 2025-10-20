@@ -1,6 +1,8 @@
 from django import forms
-from .models import ClubMembershipRequest
 from django.contrib.auth import get_user_model
+from .models import ClubMembershipRequest, Profile
+
+User = get_user_model()
 
 
 class ClubMembershipRequestForm(forms.ModelForm):
@@ -8,10 +10,6 @@ class ClubMembershipRequestForm(forms.ModelForm):
         model = ClubMembershipRequest
         fields = ("message", "proof")
 
-
-from .models import Profile
-
-User = get_user_model()
 
 class UserNamesForm(forms.ModelForm):
     first_name = forms.CharField(required=False, label="First name")
@@ -33,4 +31,3 @@ class ProfileForm(forms.ModelForm):
             "class_year": "e.g., 2027",
             "major": "e.g., Computer Science",
         }
-
