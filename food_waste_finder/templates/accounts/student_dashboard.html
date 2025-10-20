@@ -18,10 +18,17 @@
     {% endif %}
 
     <section style="border:1px solid #eee; border-radius:12px; padding:1rem; margin-bottom:1rem;">
-      <h3 style="margin-top:0;">Your Account</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin-top:0;">Your Account</h3>
+        <a href="{% url 'accounts:edit_profile' %}"
+           style="padding:.4rem .8rem; border:1px solid #0d6efd; background:#0d6efd; color:#fff; border-radius:8px; text-decoration:none;">
+          Edit
+        </a>
+      </div>
       <p style="margin:.25rem 0;"><strong>Email:</strong> {{ user.email }}</p>
       <p style="margin:.25rem 0;"><strong>Role:</strong> {{ profile.role|default:"student"|title }}</p>
     </section>
+
 
     <section style="border:1px solid #eee; border-radius:12px; padding:1rem;">
       <h3 style="margin-top:0;">Quick Links</h3>
