@@ -23,7 +23,7 @@ class UserNamesForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ("class_year", "major", "birthday")
+        fields = ("class_year", "major", "birthday", "club_name")
         widgets = {
             "birthday": forms.DateInput(attrs={"type": "date"}),
         }
