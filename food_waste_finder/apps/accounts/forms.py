@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import ClubMembershipRequest, Profile
+from .models import ClubMembershipRequest, UserProfile
 
 User = get_user_model()
 
@@ -22,7 +22,7 @@ class UserNamesForm(forms.ModelForm):
 
 class ProfileForm(forms.ModelForm):
     class Meta:
-        model = Profile
+        model = UserProfile
         fields = ("class_year", "major", "birthday")
         widgets = {
             "birthday": forms.DateInput(attrs={"type": "date"}),
