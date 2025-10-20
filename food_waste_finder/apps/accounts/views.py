@@ -2,7 +2,15 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from .forms import ClubMembershipRequestForm
-from .models import ClubMembershipRequest
+from .models import ClubMembershipRequest, Profile
+
+from django.contrib import messages
+
+from .forms import (
+    ClubMembershipRequestForm,
+    UserNamesForm,         
+    ProfileForm,           
+)
 
 # from .decorators import non_club_required
 
@@ -41,6 +49,27 @@ def student_dashboard(request):
         "is_pending": is_pending,
     })
 
+
+@login_required
+def edit_profile(request):
+    # ensure a profile row exists
+    profile = getattr(request.user, "profile", None)
+    if profile is None:
+        profile = Profile.objects.create(user=request.user)
+
+    if request.method == "POST":
+        uform = UserNamesForm(request.POST, instance=request.user)
+        pform = ProfileForm(request.POST, instance=profile)
+        if uform.is_valid() and pform.is_valid():
+            uform.save()
+            pform.save()
+            messages.success(request, "Profile updated.")
+            return redirect("accounts:student_dashboard")
+    else:
+        uform = UserNamesForm(instance=request.user)
+        pform = ProfileForm(instance=profile)
+
+    return render(request, "accounts/profile_edit.html", {"uform": uform, "pform": pform})
 
 
 @login_required
