@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Successfully created post</h1>
+  <p>Nice work {{ user.get_full_name|default:user.username }}!</p>
+  <p>You have created a new food post.</p>
+    <p>You can now <a href="{% url 'posts:post_view' %}">view past posts</a>, or
+    <a href="{% url 'posts:post_create' %}">create another post</a>.</p>
+{% endblock %}

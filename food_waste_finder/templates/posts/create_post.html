@@ -4,6 +4,7 @@
   <h1>Create post</h1>
   <p>Welcome, {{ user.get_full_name|default:user.username }}!</p>
   <p>Use this page to create a new food post</p>
+    <p>You can also <a href="{% url 'posts:post_view' %}">view past posts</a>.</p>
     <form action = "" method = "post">
     {% csrf_token %}
     {{ form }}

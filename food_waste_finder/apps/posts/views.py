@@ -11,7 +11,7 @@ def post_create(request):
 			req = form.save(commit=False)
 			req.user = request.user
 			req.save()
-			return redirect("posts:success.html")
+			return redirect("posts:post_success")
 	else:
 		form = CreatePostForm()
 	return render(request, "posts/create_post.html",
@@ -20,3 +20,21 @@ def post_create(request):
 				   	"profile": profile,
 				   	"form": form
 				   })
+
+@login_required
+def post_view(request):
+	profile = getattr(request.user, "profile", None)
+	return render(request, "posts/list.html",
+				  {
+					  "user": request.user,
+					  "profile": profile,
+				  })
+
+@login_required
+def post_success(request):
+	profile = getattr(request.user, "profile", None)
+	return render(request, "posts/success.html",
+				  {
+					  "user": request.user,
+					  "profile": profile,
+				  })
