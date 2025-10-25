@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
+from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 from .forms import CreatePostForm
+from .models import PostModel
 
 @login_required
 def post_create(request):
@@ -24,10 +26,12 @@ def post_create(request):
 @login_required
 def post_view(request):
 	profile = getattr(request.user, "profile", None)
+	posts = PostModel.objects.all().values()
 	return render(request, "posts/list.html",
 				  {
 					  "user": request.user,
 					  "profile": profile,
+					  "posts": posts
 				  })
 
 @login_required

@@ -1,8 +1,26 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>View past posts</h1>
-  <p>Welcome, {{ user.get_full_name|default:user.username }}!</p>
-  <p>This page is designed to view all food posts in the database</p>
+    <h1>View past posts</h1>
+    <p>Welcome, {{ user.get_full_name|default:user.username }}!</p>
+    <p>This page is designed to view all food posts in the database</p>
     <p>You can also <a href="{% url 'posts:post_create' %}">create a new post</a>.</p>
+    <table border='1'>
+        <tr>
+            <th>Food</th>
+            <th>Location</th>
+            <th>Expiration Time</th>
+            <th>Amount</th>
+            <th>Present?</th>
+        </tr>
+    {%  for food in posts %}
+    <tr>
+        <td>{{ food.food_name }}</td>
+        <td>{{ food.location }}</td>
+        <td>{{ food.expiration_time }}</td>
+        <td>{{ food.amount }}</td>
+        <td>{{ food.present }}</td>
+    </tr>
+    {% endfor %}
+    </table>
 {% endblock %}
