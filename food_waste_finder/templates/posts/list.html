@@ -10,16 +10,20 @@
             <th>Food</th>
             <th>Location</th>
             <th>Expiration Time</th>
+            <th>Report Time</th>
             <th>Amount</th>
             <th>Present?</th>
+            <th>Expires At</th>
         </tr>
     {%  for food in posts %}
     <tr>
         <td>{{ food.food_name }}</td>
         <td>{{ food.location }}</td>
         <td>{{ food.expiration_time }}</td>
+        <td>{{ food.report_time }}</td>
         <td>{{ food.amount }}</td>
         <td>{{ food.present }}</td>
+        <td>{{ food.expiration_time + food.report_time }}</td>
     </tr>
     {% endfor %}
     </table>
