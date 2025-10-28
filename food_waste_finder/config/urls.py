@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
 # from apps.hello.views import home
 from django.views.generic import TemplateView
 from django.contrib.auth.views import LogoutView
@@ -29,3 +31,7 @@ urlpatterns = [
     path('posts/', include('apps.posts.urls', namespace='posts')),
     path('logout', LogoutView.as_view()) # default Django logout view at /logout
 ]
+
+# Serve media files in development when not using S3
+if settings.DEBUG and not settings.USE_S3:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
