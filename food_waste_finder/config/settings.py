@@ -34,6 +34,9 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("ENVIRONMENT") == "development"
 
+# Toggle for using Amazon S3 for media uploads (True when env USE_S3=1)
+USE_S3 = os.environ.get("USE_S3") == "1"
+
 IS_HEROKU_APP = "DYNO" in os.environ and "CI" not in os.environ
 
 if IS_HEROKU_APP:
@@ -64,6 +67,10 @@ INSTALLED_APPS = [
     'apps.accounts',
     'apps.posts',
 ]
+
+# Only load django-storages when using S3 to avoid import errors in local dev
+if USE_S3:
+    INSTALLED_APPS.append('storages')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -162,6 +169,41 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# Media configuration (user uploads). Defaults to local filesystem in dev.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+# S3 configuration (enabled when USE_S3=1)
+if USE_S3:
+    # Default storage backend for user-uploaded files
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+    }
+
+    AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY")
+    AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME")  # optional
+    AWS_S3_SIGNATURE_VERSION = os.environ.get("AWS_S3_SIGNATURE_VERSION", "s3v4")
+
+    # Public-read by bucket policy. Leave ACL None; control via bucket settings/policy.
+    AWS_DEFAULT_ACL = None
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_QUERYSTRING_AUTH = False  # generate clean, cacheable URLs
+
+    # Use custom domain if provided (e.g., CloudFront); else default S3 website domain
+    AWS_S3_CUSTOM_DOMAIN = os.environ.get(
+        "AWS_S3_CUSTOM_DOMAIN",
+        f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com" if AWS_STORAGE_BUCKET_NAME else None,
+    )
+
+    if AWS_S3_CUSTOM_DOMAIN:
+        MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
+else:
+    # Local filesystem storage in dev (no special DEFAULT storage entry needed in Django 5
+    # because the built-in FileSystemStorage is the default when 'default' is omitted.)
+    pass
 
 WHITENOISE_KEEP_ONLY_HASHED_FILES = True
 
