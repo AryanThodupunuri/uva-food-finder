@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>{{ post.food_name }}</h1>
+  <p><strong>Location:</strong> {{ post.location }}</p>
+  <p><strong>Amount:</strong> {{ post.amount }}</p>
+  <p><strong>Available now:</strong> {{ post.present|yesno:"Yes,No" }}</p>
+
+  {% if post.image %}
+    <div style="margin-top:1rem;">
+      <img src="{{ post.image.url }}" alt="{{ post.food_name }}"
+           style="max-width: 720px; width:100%; height:auto; border-radius:8px; border:1px solid #ddd;"/>
+    </div>
+  {% endif %}
+
+  <p style="margin-top:1rem;">
+    <a href="{% url 'posts:list' %}">Back to posts</a>
+  </p>
+{% endblock %}

@@ -14,7 +14,7 @@
 		<ul style="list-style:none; padding-left:0; display:grid; gap:1rem;">
 			{% for p in posts %}
 				<li style="border:1px solid #eee; border-radius:12px; padding:1rem;">
-					<h3 style="margin-top:0;">{{ p.food_name }}</h3>
+					<h3 style="margin-top:0;"><a href="{% url 'posts:detail' p.id %}">{{ p.food_name }}</a></h3>
 					<p style="margin:.25rem 0;"><strong>Location:</strong> {{ p.location }}</p>
 					<p style="margin:.25rem 0;">
 						<strong>Amount:</strong> {{ p.amount }}
@@ -22,7 +22,10 @@
 					</p>
 					{% if p.image %}
 						<div style="margin-top:.5rem;">
-							<img src="{{ p.image.url }}" alt="{{ p.food_name }}" style="max-width: 360px; height:auto; border-radius:8px; border:1px solid #ddd;"/>
+							<a href="{% url 'posts:detail' p.id %}">
+								<img src="{{ p.image.url }}" alt="{{ p.food_name }}"
+										 style="width: 220px; height: auto; border-radius:8px; border:1px solid #ddd; object-fit: cover;"/>
+							</a>
 						</div>
 					{% endif %}
 				</li>

@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .forms import CreatePostForm
 from .models import PostModel
@@ -26,3 +26,8 @@ def post_list(request):
 	"""Public list of posts (most recent first)."""
 	posts = PostModel.objects.order_by("-id").all()
 	return render(request, "posts/list.html", {"posts": posts})
+
+
+def post_detail(request, pk: int):
+	post = get_object_or_404(PostModel, pk=pk)
+	return render(request, "posts/detail.html", {"post": post})
