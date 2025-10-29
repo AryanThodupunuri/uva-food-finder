@@ -7,9 +7,16 @@
     <title>Food Waste Finder</title>
   </head>
   <body>
-    <nav>
+    <nav style="display:flex; gap:.75rem; align-items:center; padding:.5rem 1rem; border-bottom:1px solid #eee;">
       {% if user.is_authenticated %}
-        <span>{{ user.get_full_name|default:user.username }}</span> |
+        <span style="opacity:.9;">{{ user.get_full_name|default:user.username }}</span>
+        <span aria-hidden="true" style="opacity:.4;">|</span>
+        <a href="/">Home</a>
+        <a href="{% url 'accounts:role_redirect' %}">Dashboard</a>
+        <a href="{% url 'posts:list' %}">Posts</a>
+        <a href="{% url 'posts:post_create' %}">Create Post</a>
+        <a href="{% url 'accounts:edit_profile' %}">Profile</a>
+        <span aria-hidden="true" style="flex:1;">&nbsp;</span>
         <a href="{% url 'account_logout' %}">Logout</a>
       {% else %}
         <a href="{% provider_login_url 'google' %}">Login with Google</a>
