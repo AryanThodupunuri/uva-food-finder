@@ -8,10 +8,9 @@ def post_create(request):
 	if request.method == "POST":
 		form = CreatePostForm(request.POST, request.FILES)
 		if form.is_valid():
-			req = form.save(commit=False)
-			req.user = request.user
-			req.save()
-			return redirect("posts:success.html")
+			post = form.save()
+			# redirect back to form for now; swap to a list/detail when available
+			return redirect("posts:post_create")
 	else:
 		form = CreatePostForm()
 	return render(request, "posts/create_post.html",
