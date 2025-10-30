@@ -190,16 +190,16 @@ if USE_S3:
     # Public-read by bucket policy. Leave ACL None; control via bucket settings/policy.
     AWS_DEFAULT_ACL = None
     AWS_S3_FILE_OVERWRITE = False
-    AWS_QUERYSTRING_AUTH = False  # generate clean, cacheable URLs
+    AWS_QUERYSTRING_AUTH = True  # generate clean, cacheable URLs
 
     # Use custom domain if provided (e.g., CloudFront); else default S3 website domain
-    AWS_S3_CUSTOM_DOMAIN = os.environ.get(
-        "AWS_S3_CUSTOM_DOMAIN",
-        f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com" if AWS_STORAGE_BUCKET_NAME else None,
-    )
+    # AWS_S3_CUSTOM_DOMAIN = os.environ.get(
+    #     "AWS_S3_CUSTOM_DOMAIN",
+    #     f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com" if AWS_STORAGE_BUCKET_NAME else None,
+    # )
 
-    if AWS_S3_CUSTOM_DOMAIN:
-        MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
+    # if AWS_S3_CUSTOM_DOMAIN:
+    #     MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
 else:
     # Local filesystem storage in dev (no special DEFAULT storage entry needed in Django 5
     # because the built-in FileSystemStorage is the default when 'default' is omitted.)
