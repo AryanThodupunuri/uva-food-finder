@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages as django_messages
+from django.urls import reverse
 from .forms import CreatePostForm, MessageForm
 from .models import PostModel, Message
 
@@ -46,8 +47,9 @@ def post_detail(request, pk: int):
 			message.sender = request.user
 			message.save()
 			django_messages.success(request, "Message sent!")
-			# Redirect to avoid resubmission on refresh
-			return redirect("posts:detail", pk=pk)
+			# Redirect to avoid resubmission on refresh, with anchor to chat section
+			url = reverse("posts:detail", kwargs={"pk": pk})
+			return redirect(url + "#chat-section")
 		# If form is invalid, message_form will contain errors and be rendered below
 	else:
 		# Initialize empty form for GET requests
