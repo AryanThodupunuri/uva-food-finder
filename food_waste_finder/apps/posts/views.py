@@ -37,7 +37,7 @@ def post_detail(request, pk: int):
 	# The Message model has ordering = ["created_at"] in Meta, so we get chronological order
 	messages_list = post.messages.all()
 	
-	# Handle POST requests for message creation (fallback for non-WebSocket clients)
+	# Handle POST requests for message creation
 	if request.method == "POST" and request.user.is_authenticated:
 		message_form = MessageForm(request.POST)
 		if message_form.is_valid():

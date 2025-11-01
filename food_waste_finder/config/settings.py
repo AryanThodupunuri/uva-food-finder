@@ -56,9 +56,6 @@ INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
     'django.contrib.staticfiles',
 
-    # channels (must be before apps that use it)
-    'channels',
-
     # auth
     "django.contrib.sites",
     'allauth',
@@ -105,9 +102,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
-
-# ASGI application for Django Channels (WebSocket support)
-ASGI_APPLICATION = 'config.asgi.application'
 
 
 # Database
@@ -284,11 +278,3 @@ SITE_ID = 1
 LOGIN_REDIRECT_URL = '/accounts/dashboard/role-redirect/'
 LOGOUT_REDIRECT_URL = '/'
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
-
-# Django Channels configuration
-# InMemoryChannelLayer works for single-process deployments (dev and single dyno on Heroku)
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels.layers.InMemoryChannelLayer"
-    }
-}

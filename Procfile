@@ -1,1 +1,1 @@
-web: daphne -b 0.0.0.0 -p $PORT config.asgi:application --chdir food_waste_finder
+web: gunicorn config.wsgi --chdir food_waste_finder
