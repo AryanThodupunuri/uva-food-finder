@@ -46,7 +46,7 @@
 
     <!-- Message Input Form -->
     {% if user.is_authenticated %}
-      <form id="chat-form" method="post" style="display: flex; gap: 0.5rem;">
+      <form method="post" style="display: flex; gap: 0.5rem;">
         {% csrf_token %}
         <div style="flex: 1;">
           {{ message_form.content }}
@@ -68,13 +68,6 @@
           Send
         </button>
       </form>
-      <div id="connection-status" style="
-        margin-top: 0.5rem;
-        font-size: 0.875rem;
-        color: #666;
-      ">
-        Connecting...
-      </div>
     {% else %}
       <p style="color: #666; font-style: italic;">
         <a href="{% url 'account_login' %}">Login</a> to participate in the chat.
@@ -85,175 +78,14 @@
   <p style="margin-top:1rem;">
     <a href="{% url 'posts:list' %}">Back to posts</a>
   </p>
-
-  {% if user.is_authenticated %}
+  
   <script>
+    // Auto-scroll chat messages to bottom on page load
     (function() {
-      // Get post ID from URL or context
-      const postId = {{ post.id }};
-      
-      // Determine WebSocket protocol (ws:// for HTTP, wss:// for HTTPS)
-      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${wsProtocol}//${window.location.host}/ws/chat/${postId}/`;
-      
-      // WebSocket connection
-      let chatSocket = null;
       const chatMessages = document.getElementById('chat-messages');
-      const chatForm = document.getElementById('chat-form');
-      const connectionStatus = document.getElementById('connection-status');
-      let reconnectAttempts = 0;
-      const maxReconnectAttempts = 5;
-      
-      // Auto-scroll to bottom helper
-      function scrollToBottom() {
+      if (chatMessages) {
         chatMessages.scrollTop = chatMessages.scrollHeight;
-      }
-      
-      // Update connection status
-      function updateStatus(message, isError = false) {
-        connectionStatus.textContent = message;
-        connectionStatus.style.color = isError ? '#dc3545' : '#28a745';
-      }
-      
-      // Connect to WebSocket
-      function connectWebSocket() {
-        try {
-          chatSocket = new WebSocket(wsUrl);
-          
-          chatSocket.onopen = function(e) {
-            console.log('WebSocket connection established');
-            updateStatus('Connected');
-            reconnectAttempts = 0;
-            
-            // Scroll to bottom on initial connection
-            scrollToBottom();
-          };
-          
-          chatSocket.onmessage = function(e) {
-            const data = JSON.parse(e.data);
-            
-            // Handle errors from server
-            if (data.error) {
-              updateStatus('Error: ' + data.error, true);
-              return;
-            }
-            
-            // Create message element
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message-item';
-            messageDiv.style.cssText = 'margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #eee;';
-            
-            // Format timestamp
-            const timestamp = new Date(data.timestamp);
-            const formattedTime = timestamp.toLocaleString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit'
-            });
-            
-            messageDiv.innerHTML = `
-              <div style="font-weight: 600; color: #333; margin-bottom: 0.25rem;">
-                ${escapeHtml(data.user)}
-              </div>
-              <div style="color: #555; white-space: pre-wrap;">${escapeHtml(data.message)}</div>
-              <div style="font-size: 0.75rem; color: #999; margin-top: 0.25rem;">
-                ${formattedTime}
-              </div>
-            `;
-            
-            // Check if messages container is empty (has "No messages yet" message)
-            if (chatMessages.children.length === 1 && chatMessages.children[0].textContent.includes('No messages yet')) {
-              chatMessages.innerHTML = '';
-            }
-            
-            // Append new message
-            chatMessages.appendChild(messageDiv);
-            
-            // Auto-scroll to bottom when new message arrives
-            scrollToBottom();
-          };
-          
-          chatSocket.onerror = function(error) {
-            console.error('WebSocket error:', error);
-            updateStatus('Connection error. Attempting to reconnect...', true);
-          };
-          
-          chatSocket.onclose = function(e) {
-            console.log('WebSocket connection closed');
-            
-            // Attempt to reconnect if not a normal closure and haven't exceeded max attempts
-            if (e.code !== 1000 && reconnectAttempts < maxReconnectAttempts) {
-              reconnectAttempts++;
-              updateStatus(`Reconnecting... (${reconnectAttempts}/${maxReconnectAttempts})`, true);
-              setTimeout(connectWebSocket, 2000 * reconnectAttempts); // Exponential backoff
-            } else if (reconnectAttempts >= maxReconnectAttempts) {
-              updateStatus('Connection lost. Please refresh the page.', true);
-            } else {
-              updateStatus('Disconnected');
-            }
-          };
-          
-        } catch (error) {
-          console.error('Failed to create WebSocket:', error);
-          updateStatus('Failed to connect. Please refresh the page.', true);
-        }
-      }
-      
-      // Handle form submission
-      if (chatForm) {
-        chatForm.addEventListener('submit', function(e) {
-          e.preventDefault();
-          
-          const messageInput = chatForm.querySelector('textarea[name="content"]');
-          const message = messageInput.value.trim();
-          
-          if (!message) {
-            return;
-          }
-          
-          // Check if WebSocket is connected
-          if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
-            // Send via WebSocket
-            chatSocket.send(JSON.stringify({
-              message: message
-            }));
-            
-            // Clear input
-            messageInput.value = '';
-          } else {
-            // Fallback: submit form normally (HTTP POST)
-            console.log('WebSocket not connected, falling back to HTTP POST');
-            chatForm.submit();
-          }
-        });
-      }
-      
-      // Helper function to escape HTML (prevent XSS)
-      function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-      }
-      
-      // Initialize WebSocket connection on page load
-      if (chatMessages && chatForm) {
-        connectWebSocket();
-        
-        // Scroll to bottom on initial page load if messages exist
-        if (chatMessages.children.length > 0) {
-          scrollToBottom();
-        }
-        
-        // Clean up on page unload
-        window.addEventListener('beforeunload', function() {
-          if (chatSocket) {
-            chatSocket.close(1000, 'Page unloading');
-          }
-        });
       }
     })();
   </script>
-  {% endif %}
 {% endblock %}
