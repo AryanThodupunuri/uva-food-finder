@@ -2,43 +2,34 @@
 
 {% block content %}
   <h1>{{ post.food_name }}</h1>
-  <p><strong>Location:</strong> {{ post.location }}</p>
-  <p><strong>Amount:</strong> {{ post.amount }}</p>
-  <p><strong>Available now:</strong> {{ post.present|yesno:"Yes,No" }}</p>
+  <p class="meta"><strong>Location:</strong> {{ post.location }}</p>
+  <p class="meta"><strong>Amount:</strong> {{ post.amount }}</p>
+  <p class="meta"><strong>Available now:</strong> {{ post.present|yesno:"Yes,No" }}</p>
 
   {% if post.image %}
     <div style="margin-top:1rem;">
-      <img src="{{ post.image.url }}" alt="{{ post.food_name }}"
-           style="max-width: 720px; width:100%; height:auto; border-radius:8px; border:1px solid #ddd;"/>
+      <img src="{{ post.image.url }}" alt="{{ post.food_name }}" class="thumb" style="max-width:720px; width:100%; height:auto;">
     </div>
   {% endif %}
 
   <!-- Chat Section -->
-  <div id="chat-section" style="margin-top:2rem; border-top:2px solid #eee; padding-top:1.5rem;">
+  <div id="chat-section" style="margin-top:2rem; border-top:1px solid var(--border); padding-top:1.5rem;">
     <h2>Chat</h2>
     
     <!-- Message Display Area -->
-    <div id="chat-messages" style="
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 1rem;
-      height: 400px;
-      overflow-y: auto;
-      background-color: #f9f9f9;
-      margin-bottom: 1rem;
-    ">
+    <div id="chat-messages" class="chat-box" style="margin-bottom:1rem;">
       {% for message in messages %}
-        <div class="message-item" style="margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #eee;">
-          <div style="font-weight: 600; color: #333; margin-bottom: 0.25rem;">
+        <div class="chat-item">
+          <div class="chat-sender" style="margin-bottom: .25rem;">
             {{ message.sender.get_full_name|default:message.sender.username|default:message.sender.email }}
           </div>
-          <div style="color: #555; white-space: pre-wrap;">{{ message.content }}</div>
-          <div style="font-size: 0.75rem; color: #999; margin-top: 0.25rem;">
+          <div style="white-space: pre-wrap;">{{ message.content }}</div>
+          <div class="chat-time" style="margin-top:.25rem;">
             {{ message.created_at|date:"M d, Y H:i" }}
           </div>
         </div>
       {% empty %}
-        <div style="color: #999; text-align: center; padding: 2rem;">
+        <div class="meta" style="text-align:center; padding:2rem;">
           No messages yet. Be the first to chat!
         </div>
       {% endfor %}
@@ -46,30 +37,20 @@
 
     <!-- Message Input Form -->
     {% if user.is_authenticated %}
-      <form method="post" style="display: flex; gap: 0.5rem;">
+      <form method="post" class="row">
         {% csrf_token %}
-        <div style="flex: 1;">
+        <div style="flex:1;">
           {{ message_form.content }}
           {% if message_form.content.errors %}
-            <div style="color: red; font-size: 0.875rem; margin-top: 0.25rem;">
+            <div style="color: #ffb4b4; font-size: 0.875rem; margin-top: 0.25rem;">
               {{ message_form.content.errors }}
             </div>
           {% endif %}
         </div>
-        <button type="submit" style="
-          padding: 0.5rem 1.5rem;
-          background-color: #007bff;
-          color: white;
-          border: none;
-          border-radius: 4px;
-          cursor: pointer;
-          font-weight: 500;
-        ">
-          Send
-        </button>
+        <button type="submit" class="btn btn-primary">Send</button>
       </form>
     {% else %}
-      <p style="color: #666; font-style: italic;">
+      <p class="meta" style="font-style:italic;">
         <a href="{% url 'account_login' %}">Login</a> to participate in the chat.
       </p>
     {% endif %}
