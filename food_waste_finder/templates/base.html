@@ -5,24 +5,91 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Food Waste Finder</title>
+    <style>
+      :root{
+        /* Light theme palette */
+        --bg:#f8fafc;           /* slate-50 */
+        --panel:#ffffff;        /* white */
+        --muted:#f3f4f6;        /* gray-100 */
+        --border:#e5e7eb;       /* gray-200 */
+        --text:#111827;         /* gray-900 */
+        --subtle:#6b7280;       /* gray-500 */
+        --primary:#22c55e;      /* emerald-500 */
+        --primary-600:#16a34a;  /* emerald-600 */
+        --link:#2563eb;         /* blue-600 */
+        --danger:#dc2626;       /* red-600 */
+        --success:#16a34a;      /* emerald-600 */
+        --warning:#d97706;      /* amber-600 */
+        --radius:12px;
+      }
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0; background:linear-gradient(180deg, #ffffff, var(--bg));
+        color:var(--text); font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      }
+      a{color:var(--link); text-decoration:none}
+      a:hover{opacity:.9}
+      .container{max-width: 1000px; margin: 0 auto; padding: 1.25rem}
+      nav.nav{
+        position:sticky; top:0; z-index:5; backdrop-filter:saturate(180%) blur(8px);
+        background: rgba(255,255,255,0.8); border-bottom:1px solid var(--border);
+        color:var(--text);
+      }
+      .nav-inner{display:flex; gap:.75rem; align-items:center; padding:.75rem 1rem}
+      .spacer{flex:1}
+      .brand{font-weight:700; letter-spacing:.2px; color:var(--text)}
+      h1{font-size:1.75rem; margin: .25rem 0 1rem}
+      h2{font-size:1.25rem; margin: 1.25rem 0 .75rem}
+      .btn{display:inline-flex; align-items:center; gap:.5rem; padding:.55rem 1rem; border:1px solid var(--border); border-radius:10px; color:var(--text); background:linear-gradient(180deg,#ffffff,#f3f4f6); box-shadow:0 1px 0 rgba(0,0,0,.04) inset, 0 0 0 1px rgba(0,0,0,.02) inset; transition:transform .08s ease, background .2s}
+      .btn:hover{transform:translateY(-1px)}
+      .btn-primary{color:#ffffff; background: linear-gradient(180deg, #1fb15a, var(--primary-600)); border-color: rgba(0,0,0,.06)}
+      .grid{list-style:none; margin:0; padding:0; display:grid; gap:1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))}
+      .card{background: var(--panel); border:1px solid var(--border); border-radius: var(--radius); padding:1rem}
+      .thumb{width:100%; aspect-ratio: 4/3; object-fit:cover; border-radius:10px; border:1px solid var(--border); background:#fafafa}
+      .meta{color:var(--subtle); font-size:.95rem}
+      form p{margin:.5rem 0}
+      input[type="text"], input[type="number"], input[type="file"], textarea, select{
+        width:100%; padding:.6rem .7rem; border-radius:10px; border:1px solid var(--border); background:#ffffff; color:var(--text); outline:none
+      }
+      textarea{min-height:110px; resize:vertical}
+      .alerts{display:flex; flex-direction:column; gap:.5rem; margin: .75rem 0}
+      .alert{padding:.6rem .75rem; border-radius:10px; border:1px solid var(--border); background:#ffffff}
+      .alert-success{border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.08)}
+      .alert-error{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.08)}
+      .chat-box{border:1px solid var(--border); border-radius: var(--radius); padding:1rem; height: 420px; overflow:auto; background:#ffffff}
+      .chat-item{padding-bottom:.75rem; margin-bottom:.75rem; border-bottom:1px solid var(--border)}
+      .chat-sender{font-weight:600; color:var(--text)}
+      .chat-time{font-size:.8rem; color:var(--subtle)}
+      .row{display:flex; gap:.75rem; align-items:flex-start}
+    </style>
   </head>
   <body>
-    <nav style="display:flex; gap:.75rem; align-items:center; padding:.5rem 1rem; border-bottom:1px solid #eee;">
-      {% if user.is_authenticated %}
-        <span style="opacity:.9;">{{ user.get_full_name|default:user.username }}</span>
-        <span aria-hidden="true" style="opacity:.4;">|</span>
+    <nav class="nav">
+      <div class="container nav-inner">
+        <div class="brand">Food Waste Finder</div>
         <a href="/">Home</a>
         <a href="{% url 'accounts:role_redirect' %}">Dashboard</a>
         <a href="{% url 'posts:list' %}">Posts</a>
-        <a href="{% url 'posts:post_create' %}">Create Post</a>
-        <a href="{% url 'accounts:edit_profile' %}">Profile</a>
-        <span aria-hidden="true" style="flex:1;">&nbsp;</span>
-        <a href="{% url 'account_logout' %}">Logout</a>
-      {% else %}
-        <a href="{% provider_login_url 'google' %}">Login with Google</a>
-      {% endif %}
+        <a class="btn btn-primary" href="{% url 'posts:post_create' %}">Create Post</a>
+        <span class="spacer"></span>
+        {% if user.is_authenticated %}
+          <span class="meta">{{ user.get_full_name|default:user.username }}</span>
+          <a href="{% url 'accounts:edit_profile' %}">Profile</a>
+          <a href="{% url 'account_logout' %}">Logout</a>
+        {% else %}
+          <a class="btn" href="{% provider_login_url 'google' %}">Login with Google</a>
+        {% endif %}
+      </div>
     </nav>
-    <main>
+    <main class="container">
+      {% if messages %}
+        <div class="alerts">
+          {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
       {% block content %}{% endblock %}
     </main>
   </body>

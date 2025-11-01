@@ -2,29 +2,28 @@
 
 {% block content %}
 	<h1>Recent Posts</h1>
-	<p>
+	<p class="meta">
 		{% if user.is_authenticated %}
-			<a href="{% url 'posts:post_create' %}">Create a new post</a>
+			<a class="btn btn-primary" href="{% url 'posts:post_create' %}">Create a new post</a>
 		{% else %}
 			<em>Login to create posts.</em>
 		{% endif %}
 	</p>
 
 	{% if posts %}
-		<ul style="list-style:none; padding-left:0; display:grid; gap:1rem;">
+		<ul class="grid">
 			{% for p in posts %}
-				<li style="border:1px solid #eee; border-radius:12px; padding:1rem;">
-					<h3 style="margin-top:0;"><a href="{% url 'posts:detail' p.id %}">{{ p.food_name }}</a></h3>
-					<p style="margin:.25rem 0;"><strong>Location:</strong> {{ p.location }}</p>
-					<p style="margin:.25rem 0;">
+				<li class="card">
+					<h3 style="margin:.25rem 0 .5rem"><a href="{% url 'posts:detail' p.id %}">{{ p.food_name }}</a></h3>
+					<p class="meta"><strong>Location:</strong> {{ p.location }}</p>
+					<p class="meta">
 						<strong>Amount:</strong> {{ p.amount }}
 						&nbsp;|&nbsp; <strong>Available now:</strong> {{ p.present|yesno:"Yes,No" }}
 					</p>
 					{% if p.image %}
 						<div style="margin-top:.5rem;">
 							<a href="{% url 'posts:detail' p.id %}">
-								<img src="{{ p.image.url }}" alt="{{ p.food_name }}"
-										 style="width: 220px; height: auto; border-radius:8px; border:1px solid #ddd; object-fit: cover;"/>
+								<img class="thumb" src="{{ p.image.url }}" alt="{{ p.food_name }}"/>
 							</a>
 						</div>
 					{% endif %}
@@ -32,6 +31,6 @@
 			{% endfor %}
 		</ul>
 	{% else %}
-		<p>No posts yet.</p>
+		<p class="meta">No posts yet.</p>
 	{% endif %}
 {% endblock %}
