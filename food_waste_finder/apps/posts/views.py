@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .forms import CreatePostForm
-from .models import PostModel
+from django.contrib import messages as django_messages
+from .forms import CreatePostForm, MessageForm
+from .models import PostModel, Message
 
 @login_required
 def post_create(request):
@@ -29,5 +30,31 @@ def post_list(request):
 
 
 def post_detail(request, pk: int):
+	"""Display post details with chat messages."""
 	post = get_object_or_404(PostModel, pk=pk)
-	return render(request, "posts/detail.html", {"post": post})
+	
+	# Fetch all messages for this post (chronologically ordered - oldest first)
+	# The Message model has ordering = ["created_at"] in Meta, so we get chronological order
+	messages_list = post.messages.all()
+	
+	# Handle POST requests for message creation (fallback for non-WebSocket clients)
+	if request.method == "POST" and request.user.is_authenticated:
+		message_form = MessageForm(request.POST)
+		if message_form.is_valid():
+			message = message_form.save(commit=False)
+			message.post = post
+			message.sender = request.user
+			message.save()
+			django_messages.success(request, "Message sent!")
+			# Redirect to avoid resubmission on refresh
+			return redirect("posts:detail", pk=pk)
+		# If form is invalid, message_form will contain errors and be rendered below
+	else:
+		# Initialize empty form for GET requests
+		message_form = MessageForm()
+	
+	return render(request, "posts/detail.html", {
+		"post": post,
+		"messages": messages_list,
+		"message_form": message_form,
+	})
