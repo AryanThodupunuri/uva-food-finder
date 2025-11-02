@@ -1,6 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages as django_messages
 from django.urls import reverse
 from .forms import CreatePostForm, MessageForm
 from .models import PostModel, Message
@@ -33,11 +32,11 @@ def post_list(request):
 def post_detail(request, pk: int):
 	"""Display post details with chat messages."""
 	post = get_object_or_404(PostModel, pk=pk)
-	
+
 	# Fetch all messages for this post (chronologically ordered - oldest first)
 	# The Message model has ordering = ["created_at"] in Meta, so we get chronological order
-	messages_list = post.messages.all()
-	
+	chat_messages = post.messages.all()
+
 	# Handle POST requests for message creation
 	if request.method == "POST" and request.user.is_authenticated:
 		message_form = MessageForm(request.POST)
@@ -46,7 +45,6 @@ def post_detail(request, pk: int):
 			message.post = post
 			message.sender = request.user
 			message.save()
-			django_messages.success(request, "Message sent!")
 			# Redirect to avoid resubmission on refresh, with anchor to chat section
 			url = reverse("posts:detail", kwargs={"pk": pk})
 			return redirect(url + "#chat-section")
@@ -54,9 +52,9 @@ def post_detail(request, pk: int):
 	else:
 		# Initialize empty form for GET requests
 		message_form = MessageForm()
-	
+
 	return render(request, "posts/detail.html", {
 		"post": post,
-		"messages": messages_list,
+		"chat_messages": chat_messages,
 		"message_form": message_form,
 	})

@@ -4,7 +4,6 @@ from django.shortcuts import get_object_or_404
 from .forms import ClubMembershipRequestForm
 from .models import ClubMembershipRequest, UserProfile
 
-from django.contrib import messages
 
 from .forms import (
     ClubMembershipRequestForm,
@@ -63,7 +62,6 @@ def edit_profile(request):
         if uform.is_valid() and pform.is_valid():
             uform.save()
             pform.save()
-            messages.success(request, "Profile updated.")
             return redirect("accounts:student_dashboard")
     else:
         uform = UserNamesForm(instance=request.user)
