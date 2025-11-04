@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load tz %}
 
 {% block content %}
   <h1>{{ post.food_name }}</h1>
@@ -18,21 +19,23 @@
     
     <!-- Message Display Area -->
     <div id="chat-messages" class="chat-box" style="margin-bottom:1rem;">
-      {% for message in chat_messages %}
-        <div class="chat-item">
-          <div class="chat-sender" style="margin-bottom: .25rem;">
-            {{ message.sender.get_full_name|default:message.sender.username|default:message.sender.email }}
+      {% timezone "America/New_York" %}
+        {% for message in chat_messages %}
+          <div class="chat-item">
+            <div class="chat-sender" style="margin-bottom: .25rem;">
+              {{ message.sender.get_full_name|default:message.sender.username|default:message.sender.email }}
+            </div>
+            <div style="white-space: pre-wrap;">{{ message.content }}</div>
+            <div class="chat-time" style="margin-top:.25rem;">
+              {{ message.created_at|localtime|date:"M d, Y H:i" }}
+            </div>
           </div>
-          <div style="white-space: pre-wrap;">{{ message.content }}</div>
-          <div class="chat-time" style="margin-top:.25rem;">
-            {{ message.created_at|date:"M d, Y H:i" }}
+        {% empty %}
+          <div class="meta" style="text-align:center; padding:2rem;">
+            No messages yet. Be the first to chat!
           </div>
-        </div>
-      {% empty %}
-        <div class="meta" style="text-align:center; padding:2rem;">
-          No messages yet. Be the first to chat!
-        </div>
-      {% endfor %}
+        {% endfor %}
+      {% endtimezone %}
     </div>
 
     <!-- Message Input Form -->
