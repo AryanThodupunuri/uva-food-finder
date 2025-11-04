@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import ClubMembershipRequest, UserProfile
+from django.core.exceptions import ValidationError
+from .models import ClubMembershipRequest, UserProfile, DirectMessage
 
 User = get_user_model()
 
@@ -31,3 +32,53 @@ class ProfileForm(forms.ModelForm):
             "class_year": "e.g., 2027",
             "major": "e.g., Computer Science",
         }
+
+
+class StartConversationForm(forms.Form):
+	"""Form to start a new conversation by finding a user by email."""
+	email = forms.EmailField(
+		label="Email address",
+		help_text="Enter the email address of the user you want to message",
+		widget=forms.EmailInput(attrs={
+			"placeholder": "user@example.com",
+			"autocomplete": "email"
+		})
+	)
+
+	def __init__(self, *args, current_user=None, **kwargs):
+		super().__init__(*args, **kwargs)
+		self.current_user = current_user
+
+	def clean_email(self):
+		email = self.cleaned_data.get("email")
+		
+		# Ensure user exists
+		try:
+			user = User.objects.get(email=email)
+		except User.DoesNotExist:
+			raise ValidationError("No user found with this email address.")
+		
+		# Ensure user is not self
+		if self.current_user and user == self.current_user:
+			raise ValidationError("You cannot start a conversation with yourself.")
+		
+		return email
+
+
+class DirectMessageForm(forms.ModelForm):
+	"""Form for creating direct messages."""
+	class Meta:
+		model = DirectMessage
+		fields = ["content"]
+		widgets = {
+			"content": forms.Textarea(attrs={
+				"rows": 3,
+				"placeholder": "Type your message...",
+				"maxlength": 1000,
+			}),
+		}
+
+	def __init__(self, *args, **kwargs):
+		super().__init__(*args, **kwargs)
+		self.fields["content"].label = ""
+		self.fields["content"].required = True

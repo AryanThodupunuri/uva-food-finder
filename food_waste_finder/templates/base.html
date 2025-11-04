@@ -74,6 +74,7 @@
         <a class="btn btn-primary" href="{% url 'posts:post_create' %}">Create Post</a>
         <span class="spacer"></span>
         {% if user.is_authenticated %}
+          <a href="{% url 'accounts:conversation_list' %}">Messages</a>
           <span class="meta">{{ user.get_full_name|default:user.username }}</span>
           <a href="{% url 'accounts:edit_profile' %}">Profile</a>
           <a href="{% url 'account_logout' %}">Logout</a>

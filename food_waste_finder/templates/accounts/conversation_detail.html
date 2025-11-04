@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <p style="margin-bottom: 1rem;">
+    <a href="{% url 'accounts:conversation_list' %}">← Back to Messages</a>
+  </p>
+
+  <h1>Conversation with {{ other_participant.get_full_name|default:other_participant.username|default:other_participant.email }}</h1>
+  <p class="meta">{{ other_participant.email }}</p>
+
+  <!-- Chat Section -->
+  <div id="chat-section" style="margin-top:2rem; border-top:1px solid var(--border); padding-top:1.5rem;">
+    <h2>Messages</h2>
+    
+    <!-- Message Display Area -->
+    <div id="chat-messages" class="chat-box" style="margin-bottom:1rem;">
+      {% for message in messages %}
+        <div class="chat-item">
+          <div class="chat-sender" style="margin-bottom: .25rem;">
+            {{ message.sender.get_full_name|default:message.sender.username|default:message.sender.email }}
+          </div>
+          <div style="white-space: pre-wrap;">{{ message.content }}</div>
+          <div class="chat-time" style="margin-top:.25rem;">
+            {{ message.created_at|date:"M d, Y H:i" }}
+          </div>
+        </div>
+      {% empty %}
+        <div class="meta" style="text-align:center; padding:2rem;">
+          No messages yet. Start the conversation!
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Message Input Form -->
+    {% if user.is_authenticated %}
+      <form method="post" class="row">
+        {% csrf_token %}
+        <div style="flex:1;">
+          {{ message_form.content }}
+          {% if message_form.content.errors %}
+            <div style="color: #ffb4b4; font-size: 0.875rem; margin-top: 0.25rem;">
+              {{ message_form.content.errors }}
+            </div>
+          {% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    {% else %}
+      <p class="meta" style="font-style:italic;">
+        <a href="{% url 'account_login' %}">Login</a> to participate in the conversation.
+      </p>
+    {% endif %}
+  </div>
+  
+  <script>
+    // Auto-scroll chat messages to bottom on page load
+    (function() {
+      const chatMessages = document.getElementById('chat-messages');
+      if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    })();
+  </script>
+{% endblock %}
+
