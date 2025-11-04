@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load tz %}
 
 {% block content %}
   <h1>Messages</h1>
@@ -52,18 +53,20 @@
                   {% endif %}
                 </div>
                 <div style="text-align: right; min-width: 120px;">
-                  {% if conv_data.last_message %}
-                    <div class="chat-time">
-                      {{ conv_data.last_message.created_at|date:"M d, Y" }}
-                    </div>
-                    <div class="chat-time" style="font-size: 0.75rem;">
-                      {{ conv_data.last_message.created_at|date:"H:i" }}
-                    </div>
-                  {% else %}
-                    <div class="chat-time">
-                      {{ conv_data.conversation.created_at|date:"M d, Y" }}
-                    </div>
-                  {% endif %}
+                  {% timezone "America/New_York" %}
+                    {% if conv_data.last_message %}
+                      <div class="chat-time">
+                        {{ conv_data.last_message.created_at|localtime|date:"M d, Y" }}
+                      </div>
+                      <div class="chat-time" style="font-size: 0.75rem;">
+                        {{ conv_data.last_message.created_at|localtime|date:"H:i" }}
+                      </div>
+                    {% else %}
+                      <div class="chat-time">
+                        {{ conv_data.conversation.created_at|localtime|date:"M d, Y" }}
+                      </div>
+                    {% endif %}
+                  {% endtimezone %}
                 </div>
               </div>
             </a>
