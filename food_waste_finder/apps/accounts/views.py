@@ -1,14 +1,20 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.db.models import Q
 from .forms import ClubMembershipRequestForm
-from .models import ClubMembershipRequest, UserProfile
+from .models import ClubMembershipRequest, UserProfile, Conversation, DirectMessage
 
+User = get_user_model()
 
 from .forms import (
     ClubMembershipRequestForm,
     UserNamesForm,         
-    ProfileForm,           
+    ProfileForm,
+    StartConversationForm,
+    DirectMessageForm,
 )
 
 # from .decorators import non_club_required
@@ -89,3 +95,107 @@ def request_membership(request):
 def membership_status(request):
 	latest = ClubMembershipRequest.objects.filter(user=request.user).order_by("-created_at").first()
 	return render(request, "accounts/membership_status.html", {"request_obj": latest})
+
+
+@login_required
+def conversation_list(request):
+	"""Display all conversations for the logged-in user."""
+	# Fetch all conversations where user is participant1 or participant2
+	conversations = Conversation.objects.filter(
+		Q(participant1=request.user) | Q(participant2=request.user)
+	).order_by("-updated_at")
+	
+	# Handle POST request to start new conversation
+	if request.method == "POST":
+		form = StartConversationForm(request.POST, current_user=request.user)
+		if form.is_valid():
+			email = form.cleaned_data["email"]
+			other_user = User.objects.get(email=email)
+			
+			# Ensure consistent ordering: always put user with lower ID as participant1
+			# This prevents duplicate conversations regardless of order
+			if request.user.id < other_user.id:
+				participant1, participant2 = request.user, other_user
+			else:
+				participant1, participant2 = other_user, request.user
+			
+			# Get or create conversation
+			conversation, created = Conversation.objects.get_or_create(
+				participant1=participant1,
+				participant2=participant2,
+			)
+			
+			# Redirect to the conversation
+			return redirect("accounts:conversation_detail", conversation_id=conversation.id)
+	else:
+		form = StartConversationForm(current_user=request.user)
+	
+	# Prepare conversation data for template
+	conversation_list = []
+	for conv in conversations:
+		other_participant = conv.get_other_participant(request.user)
+		last_message = conv.get_last_message()
+		
+		conversation_list.append({
+			"conversation": conv,
+			"other_participant": other_participant,
+			"last_message": last_message,
+		})
+	
+	return render(request, "accounts/conversation_list.html", {
+		"conversations": conversation_list,
+		"form": form,
+	})
+
+
+@login_required
+def conversation_detail(request, conversation_id):
+	"""Display messages in a conversation and handle sending new messages."""
+	# Get conversation
+	conversation = get_object_or_404(Conversation, id=conversation_id)
+	
+	# Check if user is actually a participant
+	if conversation.participant1 != request.user and conversation.participant2 != request.user:
+		from django.http import HttpResponseForbidden
+		return HttpResponseForbidden("You don't have permission to view this conversation.")
+	
+	# Get other participant
+	other_participant = conversation.get_other_participant(request.user)
+	
+	# Fetch all messages for this conversation (chronologically ordered)
+	messages_list = conversation.messages.all()
+	
+	# Mark messages as read when viewed (only messages not sent by current user)
+	conversation.messages.filter(
+		sender=other_participant,
+		read=False
+	).update(read=True)
+	
+	# Handle POST requests for message creation
+	if request.method == "POST" and request.user.is_authenticated:
+		message_form = DirectMessageForm(request.POST)
+		if message_form.is_valid():
+			message = message_form.save(commit=False)
+			message.conversation = conversation
+			message.sender = request.user
+			message.save()
+			
+			# Update conversation's updated_at timestamp
+			from django.utils import timezone
+			conversation.updated_at = timezone.now()
+			conversation.save(update_fields=["updated_at"])
+			
+			# Redirect to avoid resubmission on refresh, with anchor to chat section
+			url = reverse("accounts:conversation_detail", kwargs={"conversation_id": conversation.id})
+			return redirect(url + "#chat-section")
+		# If form is invalid, message_form will contain errors and be rendered below
+	else:
+		# Initialize empty form for GET requests
+		message_form = DirectMessageForm()
+	
+	return render(request, "accounts/conversation_detail.html", {
+		"conversation": conversation,
+		"other_participant": other_participant,
+		"messages": messages_list,
+		"message_form": message_form,
+	})

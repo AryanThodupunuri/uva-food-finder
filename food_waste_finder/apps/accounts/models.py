@@ -88,3 +88,52 @@ class ClubMembershipRequest(models.Model):
 		self.reviewer = reviewer
 		self.reviewed_at = timezone.now()
 		self.save()
+
+
+class Conversation(models.Model):
+	"""Conversation between two users."""
+	participant1 = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="conversations_as_participant1")
+	participant2 = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="conversations_as_participant2")
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ["-updated_at"]
+		# Ensure unique conversation per pair (order doesn't matter)
+		constraints = [
+			models.UniqueConstraint(
+				fields=["participant1", "participant2"],
+				name="unique_conversation_pair"
+			)
+		]
+
+	def __str__(self):
+		return f"{self.participant1.email} & {self.participant2.email}"
+
+	def get_other_participant(self, user):
+		"""Get the other participant in this conversation."""
+		if user == self.participant1:
+			return self.participant2
+		elif user == self.participant2:
+			return self.participant1
+		else:
+			return None
+
+	def get_last_message(self):
+		"""Get the last message in this conversation."""
+		return self.messages.last()
+
+
+class DirectMessage(models.Model):
+	"""Individual message in a conversation."""
+	conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
+	sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_direct_messages")
+	content = models.TextField()
+	created_at = models.DateTimeField(auto_now_add=True)
+	read = models.BooleanField(default=False)
+
+	class Meta:
+		ordering = ["created_at"]
+
+	def __str__(self):
+		return f"{self.sender.email} - {self.created_at}"

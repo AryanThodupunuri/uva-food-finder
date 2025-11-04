@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Messages</h1>
+
+  <!-- Start New Conversation Form -->
+  <div style="margin-bottom: 2rem; padding: 1.25rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);">
+    <h2 style="margin-top: 0;">Start New Conversation</h2>
+    <form method="post" class="row">
+      {% csrf_token %}
+      <div style="flex: 1;">
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div style="color: #ffb4b4; font-size: 0.875rem; margin-top: 0.25rem;">
+            {{ form.email.errors }}
+          </div>
+        {% endif %}
+        {% if form.email.help_text %}
+          <div class="meta" style="margin-top: 0.25rem;">
+            {{ form.email.help_text }}
+          </div>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary">Start Conversation</button>
+    </form>
+  </div>
+
+  <!-- Conversations List -->
+  <div>
+    <h2>Your Conversations</h2>
+    {% if conversations %}
+      <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;">
+        {% for conv_data in conversations %}
+          <li class="card">
+            <a href="{% url 'accounts:conversation_detail' conversation_id=conv_data.conversation.id %}" style="display: block; text-decoration: none; color: inherit;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                <div style="flex: 1;">
+                  <div style="font-weight: 600; color: var(--text); margin-bottom: 0.25rem;">
+                    {{ conv_data.other_participant.get_full_name|default:conv_data.other_participant.username|default:conv_data.other_participant.email }}
+                  </div>
+                  <div class="meta" style="margin-bottom: 0.25rem;">
+                    {{ conv_data.other_participant.email }}
+                  </div>
+                  {% if conv_data.last_message %}
+                    <div style="color: var(--subtle); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      {{ conv_data.last_message.content|truncatewords:20 }}
+                    </div>
+                  {% else %}
+                    <div class="meta" style="font-style: italic;">
+                      No messages yet
+                    </div>
+                  {% endif %}
+                </div>
+                <div style="text-align: right; min-width: 120px;">
+                  {% if conv_data.last_message %}
+                    <div class="chat-time">
+                      {{ conv_data.last_message.created_at|date:"M d, Y" }}
+                    </div>
+                    <div class="chat-time" style="font-size: 0.75rem;">
+                      {{ conv_data.last_message.created_at|date:"H:i" }}
+                    </div>
+                  {% else %}
+                    <div class="chat-time">
+                      {{ conv_data.conversation.created_at|date:"M d, Y" }}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="meta" style="text-align: center; padding: 3rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);">
+        <p>No conversations yet. Start a new conversation using the form above.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
