@@ -23,7 +23,7 @@
         {% for message in chat_messages %}
           <div class="chat-item">
             <div class="chat-sender" style="margin-bottom: .25rem;">
-              {{ message.sender.get_full_name|default:message.sender.username|default:message.sender.email }}
+              {% if message.sender.profile %}{{ message.sender.profile.get_display_name }}{% else %}{{ message.sender.get_full_name|default:message.sender.email }}{% endif %}
             </div>
             <div style="white-space: pre-wrap;">{{ message.content }}</div>
             <div class="chat-time" style="margin-top:.25rem;">

@@ -2,7 +2,7 @@
 
 {% block content %}
   <h1>Create post</h1>
-  <p class="meta">Welcome, {{ user.get_full_name|default:user.username }}!</p>
+  <p class="meta">Welcome, {% if user.profile %}{{ user.profile.get_display_name }}{% else %}{{ user.get_full_name|default:user.email }}{% endif %}!</p>
   <p class="meta">Use this page to create a new food post.</p>
   <form action="" method="post" enctype="multipart/form-data" class="card">
     {% csrf_token %}

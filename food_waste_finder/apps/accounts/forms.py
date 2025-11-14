@@ -24,13 +24,17 @@ class UserNamesForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ("class_year", "major", "birthday", "club_name")
+        fields = ("class_year", "major", "birthday", "club_name", "short_bio", "sustainability_interests", "nickname")
         widgets = {
             "birthday": forms.DateInput(attrs={"type": "date"}),
+            "short_bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about yourself..."}),
+            "sustainability_interests": forms.Textarea(attrs={"rows": 4, "placeholder": "What sustainability topics interest you?"}),
+            "nickname": forms.TextInput(attrs={"placeholder": "Optional nickname/handle"}),
         }
         help_texts = {
             "class_year": "e.g., 2027",
             "major": "e.g., Computer Science",
+            "nickname": "If set, this will be displayed instead of your name throughout the app",
         }
 
 

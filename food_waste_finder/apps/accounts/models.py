@@ -24,9 +24,20 @@ class UserProfile(models.Model):
 	class_year = models.PositiveSmallIntegerField(blank=True, null=True)
 	birthday = models.DateField(blank=True, null=True)
 	club_name = models.CharField(max_length=200, blank=True)
+	
+	# New profile fields
+	short_bio = models.TextField(blank=True)
+	sustainability_interests = models.TextField(blank=True)
+	nickname = models.CharField(max_length=50, blank=True)
 
 	def __str__(self):
 		return f"{self.user.email} ({self.role})"
+	
+	def get_display_name(self):
+		"""Return nickname if set, otherwise return user's full name from Google Account."""
+		if self.nickname:
+			return self.nickname
+		return self.user.get_full_name() or self.user.email
 
 
 # Signal: create or save profile automatically when a User is created/updated.

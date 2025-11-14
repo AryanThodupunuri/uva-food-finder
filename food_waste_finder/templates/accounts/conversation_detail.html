@@ -6,7 +6,7 @@
     <a href="{% url 'accounts:conversation_list' %}">← Back to Messages</a>
   </p>
 
-  <h1>Conversation with {{ other_participant.get_full_name|default:other_participant.username|default:other_participant.email }}</h1>
+  <h1>Conversation with {% if other_participant.profile %}{{ other_participant.profile.get_display_name }}{% else %}{{ other_participant.get_full_name|default:other_participant.email }}{% endif %}</h1>
   <p class="meta">{{ other_participant.email }}</p>
 
   <!-- Chat Section -->
@@ -19,7 +19,7 @@
         {% for message in messages %}
           <div class="chat-item">
             <div class="chat-sender" style="margin-bottom: .25rem;">
-              {{ message.sender.get_full_name|default:message.sender.username|default:message.sender.email }}
+              {% if message.sender.profile %}{{ message.sender.profile.get_display_name }}{% else %}{{ message.sender.get_full_name|default:message.sender.email }}{% endif %}
             </div>
             <div style="white-space: pre-wrap;">{{ message.content }}</div>
             <div class="chat-time" style="margin-top:.25rem;">

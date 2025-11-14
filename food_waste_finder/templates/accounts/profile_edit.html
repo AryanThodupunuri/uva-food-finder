@@ -5,17 +5,32 @@
   <h1 style="margin-bottom:.5rem;">Edit Profile</h1>
   <form method="post" novalidate style="border:1px solid #eee; border-radius:12px; padding:1rem;">
     {% csrf_token %}
+    
     <fieldset style="border:none; margin:0; padding:0;">
-      <legend style="font-weight:600; margin-bottom:.5rem;">Name</legend>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:.75rem;">
-        <div>
-          <label for="{{ uform.first_name.id_for_label }}">First name</label>
-          {{ uform.first_name }}
-        </div>
-        <div>
-          <label for="{{ uform.last_name.id_for_label }}">Last name</label>
-          {{ uform.last_name }}
-        </div>
+      <legend style="font-weight:600; margin-bottom:.5rem;">Profile Information</legend>
+      <div style="margin-bottom:.75rem;">
+        <label for="{{ pform.nickname.id_for_label }}">Nickname/Handle</label>
+        {{ pform.nickname }}
+        {% if pform.nickname.help_text %}
+          <div style="font-size:0.875rem; color:#666; margin-top:0.25rem;">{{ pform.nickname.help_text }}</div>
+        {% endif %}
+        {% if pform.nickname.errors %}
+          <div style="color:#ffb4b4; font-size:0.875rem; margin-top:0.25rem;">{{ pform.nickname.errors }}</div>
+        {% endif %}
+      </div>
+      <div style="margin-bottom:.75rem;">
+        <label for="{{ pform.short_bio.id_for_label }}">Short Bio</label>
+        {{ pform.short_bio }}
+        {% if pform.short_bio.errors %}
+          <div style="color:#ffb4b4; font-size:0.875rem; margin-top:0.25rem;">{{ pform.short_bio.errors }}</div>
+        {% endif %}
+      </div>
+      <div style="margin-bottom:.75rem;">
+        <label for="{{ pform.sustainability_interests.id_for_label }}">Sustainability Interests</label>
+        {{ pform.sustainability_interests }}
+        {% if pform.sustainability_interests.errors %}
+          <div style="color:#ffb4b4; font-size:0.875rem; margin-top:0.25rem;">{{ pform.sustainability_interests.errors }}</div>
+        {% endif %}
       </div>
     </fieldset>
 
@@ -27,15 +42,24 @@
         <div>
           <label for="{{ pform.class_year.id_for_label }}">Class year</label>
           {{ pform.class_year }}
+          {% if pform.class_year.errors %}
+            <div style="color:#ffb4b4; font-size:0.875rem; margin-top:0.25rem;">{{ pform.class_year.errors }}</div>
+          {% endif %}
         </div>
         <div>
           <label for="{{ pform.major.id_for_label }}">Major</label>
           {{ pform.major }}
+          {% if pform.major.errors %}
+            <div style="color:#ffb4b4; font-size:0.875rem; margin-top:0.25rem;">{{ pform.major.errors }}</div>
+          {% endif %}
         </div>
       </div>
       <div style="margin-top:.75rem;">
         <label for="{{ pform.birthday.id_for_label }}">Birthday</label>
         {{ pform.birthday }}
+        {% if pform.birthday.errors %}
+          <div style="color:#ffb4b4; font-size:0.875rem; margin-top:0.25rem;">{{ pform.birthday.errors }}</div>
+        {% endif %}
       </div>
     </fieldset>
 
