@@ -5,7 +5,7 @@
     <h1>Food Waste Finder</h1>
 
     {% if user.is_authenticated %}
-        <p>Welcome. You’re logged in as {{ user.get_full_name|default:user.username }}.</p>
+        <p>Welcome. You're logged in as {% if user.profile %}{{ user.profile.get_display_name }}{% else %}{{ user.get_full_name|default:user.email }}{% endif %}.</p>
         <ul>
             <li><a href="{% url 'accounts:role_redirect' %}">Go to your dashboard</a></li>
             <li><a href="{% url 'posts:list' %}">View posts</a></li>

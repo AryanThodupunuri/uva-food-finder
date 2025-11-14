@@ -6,7 +6,7 @@
   <div style="max-width: 900px; margin: 0 auto; padding: 1.5rem;">
     <h1 style="margin-bottom:.5rem;">Student Dashboard</h1>
     <p style="color:#555; margin-bottom:1rem;">
-      Welcome, {{ user.get_full_name|default:user.username }}!
+      Welcome, {% if user.profile %}{{ user.profile.get_display_name }}{% else %}{{ user.get_full_name|default:user.email }}{% endif %}!
     </p>
 
     {# Optional: membership request banner #}

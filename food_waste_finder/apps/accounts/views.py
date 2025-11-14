@@ -11,7 +11,6 @@ User = get_user_model()
 
 from .forms import (
     ClubMembershipRequestForm,
-    UserNamesForm,         
     ProfileForm,
     StartConversationForm,
     DirectMessageForm,
@@ -63,17 +62,14 @@ def edit_profile(request):
         profile = UserProfile.objects.create(user=request.user)
 
     if request.method == "POST":
-        uform = UserNamesForm(request.POST, instance=request.user)
         pform = ProfileForm(request.POST, instance=profile)
-        if uform.is_valid() and pform.is_valid():
-            uform.save()
+        if pform.is_valid():
             pform.save()
             return redirect("accounts:student_dashboard")
     else:
-        uform = UserNamesForm(instance=request.user)
         pform = ProfileForm(instance=profile)
 
-    return render(request, "accounts/profile_edit.html", {"uform": uform, "pform": pform})
+    return render(request, "accounts/profile_edit.html", {"pform": pform})
 
 
 @login_required

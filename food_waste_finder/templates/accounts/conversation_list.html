@@ -37,7 +37,7 @@
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
                 <div style="flex: 1;">
                   <div style="font-weight: 600; color: var(--text); margin-bottom: 0.25rem;">
-                    {{ conv_data.other_participant.get_full_name|default:conv_data.other_participant.username|default:conv_data.other_participant.email }}
+                    {% if conv_data.other_participant.profile %}{{ conv_data.other_participant.profile.get_display_name }}{% else %}{{ conv_data.other_participant.get_full_name|default:conv_data.other_participant.email }}{% endif %}
                   </div>
                   <div class="meta" style="margin-bottom: 0.25rem;">
                     {{ conv_data.other_participant.email }}
