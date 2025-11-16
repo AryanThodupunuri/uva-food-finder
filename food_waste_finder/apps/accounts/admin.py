@@ -12,9 +12,9 @@ from .models import ClubMembershipRequest
 
 @admin.register(ClubMembershipRequest)
 class ClubMembershipRequestAdmin(admin.ModelAdmin):
-	list_display = ("user", "status", "created_at", "reviewer", "reviewed_at")
+	list_display = ("user", "club_name", "status", "created_at", "reviewer", "reviewed_at")
 	list_filter = ("status",)
-	search_fields = ("user__email", "user__username")
+	search_fields = ("user__email", "user__username", "club_name")
 	actions = ("mark_approved", "mark_denied")
 
 	def mark_approved(self, request, queryset):
