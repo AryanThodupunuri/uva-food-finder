@@ -58,6 +58,21 @@ def apply_role_to_profile(user, role):
     profile = getattr(user, "profile", None)
     if not profile:
         return
+    
+    # Import here to avoid circular import during app loading
+    from .models import ClubMembershipRequest
+    
+    # Check if user has an approved membership request - if so, don't override their role
+    # This prevents OAuth signals from resetting roles that were set via admin approval
+    has_approved_request = ClubMembershipRequest.objects.filter(
+        user=user,
+        status=ClubMembershipRequest.STATUS_APPROVED
+    ).exists()
+    
+    if has_approved_request and profile.role == "club":
+        # User has approved membership - don't override their club role
+        return
+    
     # Only change role if it's different to avoid unnecessary writes.
     if profile.role != role:
         profile.role = role

@@ -89,10 +89,15 @@ class ClubMembershipRequest(models.Model):
 		self.reviewer = reviewer
 		self.reviewed_at = timezone.now()
 		self.save()
+		# Refresh user from database to ensure we have latest data
+		self.user.refresh_from_db()
 		profile = getattr(self.user, "profile", None)
 		if profile:
-			profile.role = profile.ROLE_CLUB
+			profile.role = UserProfile.ROLE_CLUB
 			profile.save(update_fields=["role"])
+		else:
+			# If profile doesn't exist, create it with club role
+			profile = UserProfile.objects.create(user=self.user, role=UserProfile.ROLE_CLUB)
 
 	def deny(self, reviewer):
 		self.status = self.STATUS_DENIED
