@@ -7,6 +7,33 @@
     {% csrf_token %}
     
     <fieldset style="border:none; margin:0; padding:0;">
+      <legend style="font-weight:600; margin-bottom:.5rem;">Account Information</legend>
+      <div style="margin-bottom:.75rem;">
+        <label style="display:block; font-weight:500; margin-bottom:0.25rem;">Name</label>
+        <div style="padding:.5rem; background:#f6f6f6; border:1px solid #ddd; border-radius:4px; color:#666;">
+          {{ user.get_full_name|default:user.email }}
+        </div>
+        <div style="font-size:0.875rem; color:#666; margin-top:0.25rem;">This name comes from your Google account and cannot be changed.</div>
+      </div>
+      <div style="margin-bottom:.75rem;">
+        <label style="display:block; font-weight:500; margin-bottom:0.25rem;">Role</label>
+        <div style="padding:.5rem; background:#f6f6f6; border:1px solid #ddd; border-radius:4px; color:#666;">
+          {{ profile.get_role_display }}
+        </div>
+      </div>
+      {% if show_club_field %}
+      <div style="margin-bottom:.75rem;">
+        <label style="display:block; font-weight:500; margin-bottom:0.25rem;">Club Name</label>
+        <div style="padding:.5rem; background:#f6f6f6; border:1px solid #ddd; border-radius:4px; color:#666;">
+          {{ profile.club_name|default:"Not set" }}
+        </div>
+      </div>
+      {% endif %}
+    </fieldset>
+
+    <hr style="margin:1rem 0; border:none; border-top:1px solid #eee;">
+
+    <fieldset style="border:none; margin:0; padding:0;">
       <legend style="font-weight:600; margin-bottom:.5rem;">Profile Information</legend>
       <div style="margin-bottom:.75rem;">
         <label for="{{ pform.nickname.id_for_label }}">Nickname/Handle</label>
