@@ -40,7 +40,7 @@ class UserNamesForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ("class_year", "major", "birthday", "club_name", "short_bio", "sustainability_interests", "nickname")
+        fields = ("class_year", "major", "birthday", "short_bio", "sustainability_interests", "nickname")
         widgets = {
             "birthday": forms.DateInput(attrs={"type": "date"}),
             "short_bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about yourself..."}),
