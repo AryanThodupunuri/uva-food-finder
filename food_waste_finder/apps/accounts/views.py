@@ -69,7 +69,13 @@ def edit_profile(request):
     else:
         pform = ProfileForm(instance=profile)
 
-    return render(request, "accounts/profile_edit.html", {"pform": pform})
+    show_club_field = profile.role == UserProfile.ROLE_CLUB
+    return render(request, "accounts/profile_edit.html", {
+        "pform": pform,
+        "user": request.user,
+        "profile": profile,
+        "show_club_field": show_club_field,
+    })
 
 
 @login_required
