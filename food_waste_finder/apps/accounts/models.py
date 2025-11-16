@@ -69,6 +69,7 @@ class ClubMembershipRequest(models.Model):
 	]
 
 	user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="membership_requests")
+	club_name = models.CharField(max_length=200, blank=True, help_text="The name of the club you're requesting membership for")
 	message = models.TextField(blank=True)
 	# proof can be an image or PDF; in production this should be stored on S3
 	proof = models.FileField(upload_to="membership_proofs/", blank=True, null=True,
@@ -94,10 +95,17 @@ class ClubMembershipRequest(models.Model):
 		profile = getattr(self.user, "profile", None)
 		if profile:
 			profile.role = UserProfile.ROLE_CLUB
-			profile.save(update_fields=["role"])
+			# Copy club name from request to profile if provided
+			if self.club_name:
+				profile.club_name = self.club_name
+			profile.save(update_fields=["role", "club_name"] if self.club_name else ["role"])
 		else:
-			# If profile doesn't exist, create it with club role
-			profile = UserProfile.objects.create(user=self.user, role=UserProfile.ROLE_CLUB)
+			# If profile doesn't exist, create it with club role and club name
+			profile = UserProfile.objects.create(
+				user=self.user, 
+				role=UserProfile.ROLE_CLUB,
+				club_name=self.club_name if self.club_name else ""
+			)
 
 	def deny(self, reviewer):
 		self.status = self.STATUS_DENIED

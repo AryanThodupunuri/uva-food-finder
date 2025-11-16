@@ -7,9 +7,25 @@ User = get_user_model()
 
 
 class ClubMembershipRequestForm(forms.ModelForm):
+    club_name = forms.CharField(
+        max_length=200,
+        required=True,
+        label="Club Name",
+        help_text="Enter the name of the club you're requesting membership for",
+        widget=forms.TextInput(attrs={
+            "placeholder": "e.g., Environmental Club, Sustainability Society"
+        })
+    )
+    
     class Meta:
         model = ClubMembershipRequest
-        fields = ("message", "proof")
+        fields = ("club_name", "message", "proof")
+        widgets = {
+            "message": forms.Textarea(attrs={
+                "rows": 4,
+                "placeholder": "Tell us why you're requesting membership..."
+            }),
+        }
 
 
 class UserNamesForm(forms.ModelForm):
