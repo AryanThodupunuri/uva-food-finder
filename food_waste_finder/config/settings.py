@@ -201,9 +201,10 @@ if USE_S3:
     # if AWS_S3_CUSTOM_DOMAIN:
     #     MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
 else:
-    # Local filesystem storage in dev (no special DEFAULT storage entry needed in Django 5
-    # because the built-in FileSystemStorage is the default when 'default' is omitted.)
-    pass
+    # Local filesystem storage in dev
+    STORAGES["default"] = {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    }
 
 WHITENOISE_KEEP_ONLY_HASHED_FILES = True
 
