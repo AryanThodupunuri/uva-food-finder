@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.static import serve
 # from apps.hello.views import home
 from django.views.generic import TemplateView
 from django.contrib.auth.views import LogoutView
@@ -32,6 +33,14 @@ urlpatterns = [
     path('logout', LogoutView.as_view()) # default Django logout view at /logout
 ]
 
-# Serve media files in development when not using S3
-if settings.DEBUG and not settings.USE_S3:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# AI Citation
+# Description: Fixed media file serving to work when DEBUG=False by using serve view directly instead of static() helper.
+# AI Use: Generated with Cursor/Auto on December 08, 2024
+#   Prompt: "Okay, there seems to be a problem with images. Wherever an image is supposed to load, there's just a little icon indicating an image should be present but I can't see the actual thing."
+# Notes: Use django.views.static.serve directly to serve media files in local development when not using S3, as static() helper doesn't work when DEBUG=False.
+
+# Serve media files in local development (when not using S3 and not on Heroku)
+if not settings.USE_S3 and not getattr(settings, 'IS_HEROKU_APP', False):
+    urlpatterns += [
+        path(f'{settings.MEDIA_URL.strip("/")}/<path:path>', serve, {'document_root': settings.MEDIA_ROOT}),
+    ]
