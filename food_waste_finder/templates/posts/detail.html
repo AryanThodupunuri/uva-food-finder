@@ -21,13 +21,30 @@
     <div id="chat-messages" class="chat-box" style="margin-bottom:1rem;">
       {% timezone "America/New_York" %}
         {% for message in chat_messages %}
-          <div class="chat-item">
-            <div class="chat-sender" style="margin-bottom: .25rem;">
-              {% if message.sender.profile %}{{ message.sender.profile.get_display_name }}{% else %}{{ message.sender.get_full_name|default:message.sender.email }}{% endif %}
+          <div class="chat-item" style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <!-- Profile Picture -->
+            <div style="flex-shrink:0;">
+              <a href="{% url 'accounts:view_profile' message.sender.id %}" style="text-decoration:none; display:block;">
+                {% if message.sender.profile and message.sender.profile.profile_photo %}
+                  <img src="{{ message.sender.profile.profile_photo.url }}" alt="Profile" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--border);">
+                {% else %}
+                  <div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg, var(--primary), var(--primary-600)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.875rem; font-weight:600; border:1px solid var(--border);">
+                    {% if message.sender.profile %}{{ message.sender.profile.get_display_name|first|upper }}{% else %}{{ message.sender.get_full_name|first|default:message.sender.email|first|upper }}{% endif %}
+                  </div>
+                {% endif %}
+              </a>
             </div>
-            <div style="white-space: pre-wrap;">{{ message.content }}</div>
-            <div class="chat-time" style="margin-top:.25rem;">
-              {{ message.created_at|localtime|date:"M d, Y H:i" }}
+            <!-- Message Content -->
+            <div style="flex:1; min-width:0;">
+              <div class="chat-sender" style="margin-bottom: .25rem;">
+                <a href="{% url 'accounts:view_profile' message.sender.id %}" style="text-decoration:none; color:inherit; font-weight:600;">
+                  {% if message.sender.profile %}{{ message.sender.profile.get_display_name }}{% else %}{{ message.sender.get_full_name|default:message.sender.email }}{% endif %}
+                </a>
+              </div>
+              <div style="white-space: pre-wrap;">{{ message.content }}</div>
+              <div class="chat-time" style="margin-top:.25rem;">
+                {{ message.created_at|localtime|date:"M d, Y H:i" }}
+              </div>
             </div>
           </div>
         {% empty %}

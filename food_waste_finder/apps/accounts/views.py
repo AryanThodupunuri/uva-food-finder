@@ -88,6 +88,54 @@ def edit_profile(request):
     })
 
 
+def view_profile(request, user_id):
+    """View a user's public profile."""
+    profile_user = get_object_or_404(User, id=user_id)
+    profile = getattr(profile_user, "profile", None)
+    
+    # Check if there's an existing conversation with this user
+    existing_conversation = None
+    if request.user.is_authenticated and request.user != profile_user:
+        existing_conversation = Conversation.objects.filter(
+            (Q(participant1=request.user) & Q(participant2=profile_user)) |
+            (Q(participant1=profile_user) & Q(participant2=request.user))
+        ).first()
+    
+    return render(request, "accounts/profile_view.html", {
+        "profile_user": profile_user,
+        "profile": profile,
+        "existing_conversation": existing_conversation,
+    })
+
+
+@login_required
+def start_conversation(request, user_id):
+    """Start or open a conversation with a specific user."""
+    other_user = get_object_or_404(User, id=user_id)
+    
+    # Prevent users from messaging themselves
+    if request.user == other_user:
+        from django.contrib import messages
+        messages.error(request, "You cannot start a conversation with yourself.")
+        return redirect("accounts:view_profile", user_id=user_id)
+    
+    # Ensure consistent ordering: always put user with lower ID as participant1
+    # This prevents duplicate conversations regardless of order
+    if request.user.id < other_user.id:
+        participant1, participant2 = request.user, other_user
+    else:
+        participant1, participant2 = other_user, request.user
+    
+    # Get or create conversation
+    conversation, created = Conversation.objects.get_or_create(
+        participant1=participant1,
+        participant2=participant2,
+    )
+    
+    # Redirect to the conversation
+    return redirect("accounts:conversation_detail", conversation_id=conversation.id)
+
+
 @login_required
 def request_membership(request):
 	existing = ClubMembershipRequest.objects.filter(user=request.user).order_by("-created_at").first()
