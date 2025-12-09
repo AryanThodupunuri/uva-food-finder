@@ -5,6 +5,12 @@ class CreatePostForm(forms.ModelForm):
     class Meta:
         model = PostModel
         fields = "__all__"
+        widgets = {
+            "image": forms.FileInput(attrs={"accept": "image/jpeg,image/jpg,image/png"}),
+        }
+        help_texts = {
+            "image": "Upload an image of the food (JPG, JPEG, or PNG). Optional.",
+        }
 
 
 class MessageForm(forms.ModelForm):

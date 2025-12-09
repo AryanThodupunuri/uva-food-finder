@@ -42,5 +42,5 @@ urlpatterns = [
 # Serve media files in local development (when not using S3 and not on Heroku)
 if not settings.USE_S3 and not getattr(settings, 'IS_HEROKU_APP', False):
     urlpatterns += [
-        path(f'{settings.MEDIA_URL.strip("/")}/<path:path>', serve, {'document_root': settings.MEDIA_ROOT}),
+        path(f'{settings.MEDIA_URL.strip("/")}/<path:path>', serve, {'document_root': str(settings.MEDIA_ROOT)}),
     ]
