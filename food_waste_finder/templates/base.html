@@ -1,12 +1,12 @@
 {# AI Citation
 
-# Description: Modified Login with Google button in navigation banner to POST directly to OAuth endpoint, bypassing intermediate page.
+# Description: Modified Login with Google button in navigation banner to POST directly to OAuth endpoint, bypassing intermediate page. Added profile photo display in navigation bar next to user's name.
 
 # AI Use: Generated with Cursor/Auto on December 08, 2024
 
-#   Prompt: "Make the Login with Google button in the banner go straight to the Sign in Via Google OAuth popup"
+#   Prompt: "Make the Login with Google button in the banner go straight to the Sign in Via Google OAuth popup" and "How would I display the photos in the nav bar next to the name?"
 
-# Notes: Changed from link to form POST to bypass intermediate socialaccount/login.html page and go directly to Google OAuth authorization.
+# Notes: Changed from link to form POST to bypass intermediate socialaccount/login.html page and go directly to Google OAuth authorization. Added profile photo avatar (32px circular) with fallback to default avatar showing first letter of name.
 
 #}
 {% load socialaccount %}
@@ -99,7 +99,16 @@
         <span class="spacer"></span>
         {% if user.is_authenticated %}
           <a href="{% url 'accounts:conversation_list' %}">Messages</a>
-          <span class="meta">{% if user.profile %}{{ user.profile.get_display_name }}{% else %}{{ user.get_full_name|default:user.email }}{% endif %}</span>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            {% if user.profile and user.profile.profile_photo %}
+              <img src="{{ user.profile.profile_photo.url }}" alt="Profile" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:1px solid var(--border);">
+            {% else %}
+              <div style="width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg, var(--primary), var(--primary-600)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.875rem; font-weight:600; border:1px solid var(--border); flex-shrink:0;">
+                {% if user.profile %}{{ user.profile.get_display_name|first|upper }}{% else %}{{ user.get_full_name|first|default:user.email|first|upper }}{% endif %}
+              </div>
+            {% endif %}
+            <span class="meta">{% if user.profile %}{{ user.profile.get_display_name }}{% else %}{{ user.get_full_name|default:user.email }}{% endif %}</span>
+          </div>
           <a href="{% url 'accounts:edit_profile' %}">Profile</a>
           <a href="{% url 'account_logout' %}">Logout</a>
         {% else %}
