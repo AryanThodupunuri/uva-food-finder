@@ -275,6 +275,17 @@ SOCIALACCOUNT_PROVIDERS = {
 
 SITE_ID = 1
 
+# Allauth configuration - Google OAuth only
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_SIGNUP_ENABLED = False  # Disable regular email/password signup
+ACCOUNT_ADAPTER = 'allauth.account.adapter.DefaultAccountAdapter'
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
+
 # After login, send users to a view that redirects based on their role
 LOGIN_REDIRECT_URL = '/accounts/dashboard/role-redirect/'
 LOGOUT_REDIRECT_URL = '/'

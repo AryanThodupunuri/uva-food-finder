@@ -16,4 +16,7 @@ urlpatterns = [
     path("conversation/start/<int:user_id>/", views.start_conversation, name="start_conversation"),
     path("messages/", views.conversation_list, name="conversation_list"),
     path("messages/<int:conversation_id>/", views.conversation_detail, name="conversation_detail"),
+    # Redirect login/signup to Google OAuth (these override allauth's default login/signup)
+    path("login/", views.redirect_to_google_login, name="account_login_redirect"),
+    path("signup/", views.redirect_to_google_signup, name="account_signup_redirect"),
 ]

@@ -4,6 +4,8 @@ from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.db.models import Q
+from django.views.decorators.http import require_http_methods
+from allauth.socialaccount.providers.google.views import oauth2_login
 from .forms import ClubMembershipRequestForm
 from .models import ClubMembershipRequest, UserProfile, Conversation, DirectMessage
 
@@ -17,6 +19,16 @@ from .forms import (
 )
 
 # from .decorators import non_club_required
+
+@require_http_methods(["GET", "POST"])
+def redirect_to_google_login(request):
+	"""Redirect login page to Google OAuth."""
+	return redirect('/accounts/google/login/')
+
+@require_http_methods(["GET", "POST"])
+def redirect_to_google_signup(request):
+	"""Redirect signup page to Google OAuth."""
+	return redirect('/accounts/google/login/')
 
 @login_required
 def role_redirect(request):
