@@ -92,7 +92,10 @@
           <a href="{% url 'accounts:edit_profile' %}">Profile</a>
           <a href="{% url 'account_logout' %}">Logout</a>
         {% else %}
-          <a class="btn" href="{% provider_login_url 'google' %}">Login with Google</a>
+          <form method="post" action="{% provider_login_url 'google' %}" style="display: inline; margin: 0;">
+            {% csrf_token %}
+            <button type="submit" class="btn">Login with Google</button>
+          </form>
         {% endif %}
       </div>
     </nav>
