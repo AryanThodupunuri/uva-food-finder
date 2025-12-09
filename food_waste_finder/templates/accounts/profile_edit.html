@@ -1,9 +1,20 @@
+{# AI Citation
+
+# Description: Updated profile edit template to include profile photo upload field, display current photo preview, and add enctype for file uploads.
+
+# AI Use: Generated with Cursor/Auto on December 08, 2024
+
+#   Prompt: "Update the profile edit template"
+
+# Notes: Added enctype="multipart/form-data" to form, profile photo preview section, and profile_photo upload field with styling.
+
+#}
 {% extends "base.html" %}
 {% block title %}Edit Profile{% endblock %}
 {% block content %}
 <div style="max-width: 720px; margin: 0 auto; padding: 1.5rem;">
   <h1 style="margin-bottom:.5rem;">Edit Profile</h1>
-  <form method="post" novalidate style="border:1px solid #eee; border-radius:12px; padding:1rem;">
+  <form method="post" enctype="multipart/form-data" novalidate style="border:1px solid #eee; border-radius:12px; padding:1rem;">
     {% csrf_token %}
     
     <fieldset style="border:none; margin:0; padding:0;">
@@ -29,6 +40,47 @@
         </div>
       </div>
       {% endif %}
+    </fieldset>
+
+    <hr style="margin:1rem 0; border:none; border-top:1px solid #eee;">
+
+    <fieldset style="border:none; margin:0; padding:0;">
+      <legend style="font-weight:600; margin-bottom:.5rem;">Profile Photo</legend>
+      <div style="margin-bottom:.75rem;">
+        {% if profile.profile_photo %}
+          <div style="margin-bottom:.75rem;">
+            <label style="display:block; font-weight:500; margin-bottom:0.25rem;">Current Photo</label>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <img src="{{ profile.profile_photo.url }}" alt="Profile photo" style="width:120px; height:120px; object-fit:cover; border-radius:50%; border:2px solid var(--border);">
+              <div style="flex:1;">
+                <p style="margin:0; color:var(--subtle); font-size:0.875rem;">Your current profile photo</p>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div style="margin-bottom:.75rem;">
+            <label style="display:block; font-weight:500; margin-bottom:0.25rem;">Current Photo</label>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <div style="width:120px; height:120px; border-radius:50%; background:linear-gradient(135deg, var(--primary), var(--primary-600)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:2rem; font-weight:700; border:2px solid var(--border);">
+                {{ user.get_full_name|first|default:user.email|first|upper }}
+              </div>
+              <div style="flex:1;">
+                <p style="margin:0; color:var(--subtle); font-size:0.875rem;">No profile photo yet. Upload one below!</p>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+        <div>
+          <label for="{{ pform.profile_photo.id_for_label }}">{% if profile.profile_photo %}Change Profile Photo{% else %}Upload Profile Photo{% endif %}</label>
+          {{ pform.profile_photo }}
+          {% if pform.profile_photo.help_text %}
+            <div style="font-size:0.875rem; color:#666; margin-top:0.25rem;">{{ pform.profile_photo.help_text }}</div>
+          {% endif %}
+          {% if pform.profile_photo.errors %}
+            <div style="color:#ffb4b4; font-size:0.875rem; margin-top:0.25rem;">{{ pform.profile_photo.errors }}</div>
+          {% endif %}
+        </div>
+      </div>
     </fieldset>
 
     <hr style="margin:1rem 0; border:none; border-top:1px solid #eee;">
