@@ -88,6 +88,17 @@ def edit_profile(request):
     })
 
 
+def view_profile(request, user_id):
+    """View a user's public profile."""
+    profile_user = get_object_or_404(User, id=user_id)
+    profile = getattr(profile_user, "profile", None)
+    
+    return render(request, "accounts/profile_view.html", {
+        "profile_user": profile_user,
+        "profile": profile,
+    })
+
+
 @login_required
 def request_membership(request):
 	existing = ClubMembershipRequest.objects.filter(user=request.user).order_by("-created_at").first()
