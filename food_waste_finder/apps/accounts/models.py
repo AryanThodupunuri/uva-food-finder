@@ -1,3 +1,13 @@
+# AI Citation
+
+# Description: Added profile_photo ImageField to UserProfile model for storing user profile pictures.
+
+# AI Use: Generated with Cursor/Auto on December 08, 2024
+
+#   Prompt: "Now, Add an ImageField to UserProfile in models.py for the first step in implementing profile photos"
+
+# Notes: Added ImageField with upload_to="profile_photos/", optional (blank=True, null=True), and FileExtensionValidator for image formats (jpg, jpeg, png).
+
 from django.db import models
 from django.conf import settings
 from django.db.models.signals import post_save
@@ -29,6 +39,9 @@ class UserProfile(models.Model):
 	short_bio = models.TextField(blank=True)
 	sustainability_interests = models.TextField(blank=True)
 	nickname = models.CharField(max_length=50, blank=True)
+	profile_photo = models.ImageField(upload_to="profile_photos/", blank=True, null=True,
+									  validators=[FileExtensionValidator(allowed_extensions=["jpg","jpeg","png"])],
+									  help_text="Upload a profile photo (JPG, JPEG, or PNG)")
 
 	def __str__(self):
 		return f"{self.user.email} ({self.role})"
