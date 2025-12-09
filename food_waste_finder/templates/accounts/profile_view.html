@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{% if profile %}{{ profile.get_display_name }}{% else %}{{ profile_user.get_full_name|default:profile_user.email }}{% endif %} - Profile{% endblock %}
+
+{% block content %}
+<div style="max-width: 720px; margin: 0 auto; padding: 1.5rem;">
+  <p style="margin-bottom: 1rem;">
+    <a href="javascript:history.back()">← Back</a>
+  </p>
+
+  <div style="display:flex; align-items:center; gap:1.5rem; margin-bottom:2rem;">
+    {% if profile and profile.profile_photo %}
+      <img src="{{ profile.profile_photo.url }}" alt="Profile photo" style="width:120px; height:120px; object-fit:cover; border-radius:50%; border:2px solid var(--border);">
+    {% else %}
+      <div style="width:120px; height:120px; border-radius:50%; background:linear-gradient(135deg, var(--primary), var(--primary-600)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:3rem; font-weight:700; border:2px solid var(--border); flex-shrink:0;">
+        {% if profile %}{{ profile.get_display_name|first|upper }}{% else %}{{ profile_user.get_full_name|first|default:profile_user.email|first|upper }}{% endif %}
+      </div>
+    {% endif %}
+    <div style="flex:1;">
+      <h1 style="margin:0 0 0.25rem 0;">
+        {% if profile %}{{ profile.get_display_name }}{% else %}{{ profile_user.get_full_name|default:profile_user.email }}{% endif %}
+      </h1>
+      <p class="meta" style="margin:0;">{{ profile_user.email }}</p>
+      {% if profile %}
+        <p class="meta" style="margin:0.25rem 0 0 0;">{{ profile.get_role_display }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if profile %}
+    <div style="border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem;">
+      {% if profile.short_bio %}
+        <div style="margin-bottom:1.5rem;">
+          <h3 style="margin:0 0 0.5rem 0; font-size:1rem; font-weight:600;">About</h3>
+          <p style="margin:0; white-space: pre-wrap;">{{ profile.short_bio }}</p>
+        </div>
+      {% endif %}
+
+      {% if profile.sustainability_interests %}
+        <div style="margin-bottom:1.5rem;">
+          <h3 style="margin:0 0 0.5rem 0; font-size:1rem; font-weight:600;">Sustainability Interests</h3>
+          <p style="margin:0; white-space: pre-wrap;">{{ profile.sustainability_interests }}</p>
+        </div>
+      {% endif %}
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
+        {% if profile.major %}
+          <div>
+            <p class="meta" style="margin:0 0 0.25rem 0; font-size:0.875rem;">Major</p>
+            <p style="margin:0;">{{ profile.major }}</p>
+          </div>
+        {% endif %}
+        {% if profile.class_year %}
+          <div>
+            <p class="meta" style="margin:0 0 0.25rem 0; font-size:0.875rem;">Class Year</p>
+            <p style="margin:0;">{{ profile.class_year }}</p>
+          </div>
+        {% endif %}
+        {% if profile.club_name %}
+          <div>
+            <p class="meta" style="margin:0 0 0.25rem 0; font-size:0.875rem;">Club</p>
+            <p style="margin:0;">{{ profile.club_name }}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if user.is_authenticated and user.id == profile_user.id %}
+    <div style="text-align:center;">
+      <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
