@@ -54,6 +54,16 @@ def student_dashboard(request):
     })
 
 
+# AI Citation
+
+# Description: Updated edit_profile view to handle file uploads by including request.FILES when instantiating ProfileForm.
+
+# AI Use: Generated with Cursor/Auto on December 08, 2024
+
+#   Prompt: "Update the view (edit_profile) to handle file uploads"
+
+# Notes: Added request.FILES parameter to ProfileForm instantiation to enable profile photo uploads.
+
 @login_required
 def edit_profile(request):
     # ensure a profile row exists
@@ -62,7 +72,7 @@ def edit_profile(request):
         profile = UserProfile.objects.create(user=request.user)
 
     if request.method == "POST":
-        pform = ProfileForm(request.POST, instance=profile)
+        pform = ProfileForm(request.POST, request.FILES, instance=profile)
         if pform.is_valid():
             pform.save()
             return redirect("accounts:student_dashboard")
