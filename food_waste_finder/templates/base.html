@@ -1,15 +1,15 @@
-{# AI Citation
-
-# Description: Modified Login with Google button in navigation banner to POST directly to OAuth endpoint, bypassing intermediate page. Added profile photo display in navigation bar next to user's name.
-
-# AI Use: Generated with Cursor/Auto on December 08, 2024
-
-#   Prompt: "Make the Login with Google button in the banner go straight to the Sign in Via Google OAuth popup" and "How would I display the photos in the nav bar next to the name?"
-
-# Notes: Changed from link to form POST to bypass intermediate socialaccount/login.html page and go directly to Google OAuth authorization. Added profile photo avatar (32px circular) with fallback to default avatar showing first letter of name.
-
-#}
 {% load socialaccount %}
+<!-- AI Citation
+
+Description: Modified Login with Google button in navigation banner to POST directly to OAuth endpoint, bypassing intermediate page. Added profile photo display in navigation bar next to user's name.
+
+AI Use: Generated with Cursor/Auto on December 08, 2024
+
+  Prompt: "Make the Login with Google button in the banner go straight to the Sign in Via Google OAuth popup" and "How would I display the photos in the nav bar next to the name?"
+
+Notes: Changed from link to form POST to bypass intermediate socialaccount/login.html page and go directly to Google OAuth authorization. Added profile photo avatar (32px circular) with fallback to default avatar showing first letter of name.
+
+-->
 <!doctype html>
 <html>
   <head>
