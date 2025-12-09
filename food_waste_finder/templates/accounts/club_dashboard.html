@@ -3,7 +3,7 @@
 {% block content %}
   <h1>Club Member Dashboard</h1>
   <p>Welcome back, {% if user.profile %}{{ user.profile.get_display_name }}{% else %}{{ user.get_full_name|default:user.email }}{% endif %}!</p>
-  <p>This is the club member dashboard — add member-only features here.</p>
+  <p>This is the club member dashboard</p>
   <section style="border:1px solid #eee; border-radius:12px; padding:1rem; margin-bottom:1rem;">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <h3 style="margin-top:0;">Your Account</h3>
