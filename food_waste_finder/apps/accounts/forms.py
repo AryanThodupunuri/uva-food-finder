@@ -1,3 +1,13 @@
+# AI Citation
+
+# Description: Updated ProfileForm to include profile_photo field for uploading profile pictures.
+
+# AI Use: Generated with Cursor/Auto on December 08, 2024
+
+#   Prompt: "Update the form to include the photo field"
+
+# Notes: Added profile_photo to fields list and configured FileInput widget with accept attribute for image files.
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -40,14 +50,16 @@ class UserNamesForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ("class_year", "major", "birthday", "short_bio", "sustainability_interests", "nickname")
+        fields = ("profile_photo", "class_year", "major", "birthday", "short_bio", "sustainability_interests", "nickname")
         widgets = {
+            "profile_photo": forms.FileInput(attrs={"accept": "image/jpeg,image/jpg,image/png"}),
             "birthday": forms.DateInput(attrs={"type": "date"}),
             "short_bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about yourself..."}),
             "sustainability_interests": forms.Textarea(attrs={"rows": 4, "placeholder": "What sustainability topics interest you?"}),
             "nickname": forms.TextInput(attrs={"placeholder": "Optional nickname/handle"}),
         }
         help_texts = {
+            "profile_photo": "Upload a profile photo (JPG, JPEG, or PNG format)",
             "class_year": "e.g., 2027",
             "major": "e.g., Computer Science",
             "nickname": "If set, this will be displayed instead of your name throughout the app",
